@@ -919,10 +919,15 @@ function setDpiUI(suffix, d) {
     return;
   }
   var r = d.drops_per_min || 0, lp = d.loss_pct || 0;
+  var hs = d.handshake_age;
   // Пороги откалиброваны по реальному фону порта 443 (~0.7/мин, 0% потерь):
   // до 5/мин и 0% — фоновый шум (чисто); всплеск/потери — интерференция.
   var level, color, label;
-  if (r <= 5 && lp < 1) { level='🟢'; color='#3fb950'; label='чисто, DPI не мешает'; }
+  if (hs === undefined || hs === null || hs < 0 || hs > 300) {
+    // хэндшейка нет/старше 5 мин → туннель не отвечает (при живом keepalive 25-35с
+    // рабочий туннель рехэндшейкает в пределах ~3 мин). 0 дропов тут ≠ «чисто».
+    level='🔴'; color='#f85149'; label='туннель не отвечает (сервер недоступен?)';
+  } else if (r <= 5 && lp < 1) { level='🟢'; color='#3fb950'; label='чисто, DPI не мешает'; }
   else if (r <= 30 && lp <= 5) { level='🟡'; color='#d29922'; label='лёгкая интерференция'; }
   else { level='🔴'; color='#f85149'; label='активная блокировка / троттлинг'; }
   eLed.textContent = level + ' ' + label; eLed.style.color = color;
