@@ -45,7 +45,7 @@ make test
 ## 2. Установка на роутер вручную
 
 ```sh
-scp kvasec_*.ipk root@192.168.1.1:/opt/tmp/     # при 222-м порту: scp -P 222 -i ~/.ssh/id_ed25519 ...
+scp -O kvasec_*.ipk root@192.168.1.1:/opt/tmp/  # -O: в Entware нет sftp-server; при 222-м порту: -P 222 -i ~/.ssh/id_ed25519
 ssh root@192.168.1.1 'opkg install --force-reinstall /opt/tmp/kvasec_*.ipk'
 # затем на роутере:
 kvas setup          # или перезагрузка роутера, чтобы применились ndm-хуки

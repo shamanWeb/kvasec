@@ -66,12 +66,33 @@ dedupe_rules() {
   done
 }
 
+# Строка туннеля в inface_equals; описание — по типу (AmneziaWG / OpenVPN из Entware).
+# Сравнение точное по полю 2: прежний `grep -q "$IFACE"` считал opkgtun1 записанным,
+# если в файле есть opkgtun10.
+ensure_ifeq() {
+  awk -F'|' -v e="$1" '$2 == e { f = 1 } END { exit !f }' "$IFEQ" 2>/dev/null && return 0
+  if awg show "$1" >/dev/null 2>&1; then _desc=AmneziaWG; else _desc=OpenVPN; fi
+  echo "$1|$1|$_desc" >>"$IFEQ"
+}
+
 watcher() {
-  IFACE=$(sed -n 's/^INFACE_ENT=//p' "$CONF" | tr -d ' \r')
-  case "$IFACE" in opkgtun*) : ;; *) echo "$(date) INFACE_ENT=$IFACE не opkgtun — выход" >>"$LOG"; return ;; esac
-  grep -q "$IFACE" "$IFEQ" 2>/dev/null || echo "$IFACE|$IFACE|AmneziaWG-3.1" >>"$IFEQ"
-  echo "$(date) watcher start ($IFACE)" >>"$LOG"
+  IFACE=""
   while : ; do
+    # Интерфейс туннеля перечитываем на каждом проходе: переключение туннеля (kvas vpn use,
+    # веб-UI) меняет INFACE_ENT, и сторож должен чинить table 1001 уже на новый туннель,
+    # а не возвращать маршрут на прежний.
+    _ent=$(sed -n 's/^INFACE_ENT=//p' "$CONF" | tr -d ' \r')
+    case "$_ent" in opkgtun*) : ;; *) echo "$(date) INFACE_ENT=$_ent не opkgtun — выход" >>"$LOG"; return ;; esac
+    if [ "$_ent" != "$IFACE" ]; then
+      if [ -z "$IFACE" ]; then
+        echo "$(date) watcher start ($_ent)" >>"$LOG"
+      else
+        echo "$(date) туннель сменён: $IFACE -> $_ent" >>"$LOG"
+      fi
+      IFACE=$_ent
+      ensure_ifeq "$IFACE"
+    fi
+
     # 0) fail-closed: без default-маршрута помеченный трафик проваливается по ip rule
     #    дальше, в main → WAN. unreachable с большой метрикой не мешает рабочему
     #    default (метрика 0) и остаётся, когда интерфейс туннеля пропадает.
@@ -80,7 +101,7 @@ watcher() {
         && echo "$(date) fix: table $RTABLE unreachable default (fail-closed)" >>"$LOG"
     fi
 
-    IPGW=$(ip a 2>/dev/null | grep global | grep "$IFACE" | sed 's|.*inet \(.*\)/.* scope.*|\1|' | cut -d' ' -f1)
+    IPGW=$(ip -4 addr show dev "$IFACE" 2>/dev/null | awk '/inet / { sub(/\/.*/, "", $2); print $2; exit }')
     if [ -n "$IPGW" ]; then
       # 1) default в VPN-redirect таблицах -> opkgtunNN
       TABLES=$(ip rule 2>/dev/null | grep -iE 'fwmark (0xd1000|0xffffaaa)' | grep -oE 'lookup [0-9]+' | awk '{print $2}' | sort -u)

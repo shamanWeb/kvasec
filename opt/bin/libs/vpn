@@ -2002,6 +2002,56 @@ switch_vpn_on(){
 
 # ------------------------------------------------------------------------------------------
 #
+#	Неинтерактивное переключение туннеля kvas: kvas vpn use <opkgtunN>.
+#	Туннелем может быть AmneziaWG (awg-manager) или OpenVPN из Entware с `dev opkgtunN`.
+#	Без аргумента — список доступных туннелей. Тем же вызовом пользуется веб-UI.
+#
+# ------------------------------------------------------------------------------------------
+cmd_vpn_use() {
+	local iface="${1}" cur d n
+	if [ -z "${iface}" ]; then
+		cur=$(get_config_value INFACE_ENT)
+		for d in /sys/class/net/opkgtun*; do
+			[ -d "${d}" ] || continue
+			n=${d##*/}
+			printf '%-12s %-8s %s\n' "${n}" "$(tunnel_kind "${n}")" "$([ "${n}" = "${cur}" ] && echo '<- текущий')"
+		done
+		return 0
+	fi
+	echo "${iface}" | grep -qE '^opkgtun[0-9]+$' || { error "Неверное имя туннеля: ${iface} (нужно opkgtunN)"; return 1; }
+	[ -d "/sys/class/net/${iface}" ] || { error "Туннель ${iface} на роутере не найден."; return 1; }
+	# незарегистрированный в NDM туннель работает только для самого роутера (libs/opkgtun)
+	opkgtun_ndm_register "${iface}" || {
+		error "Не удалось зарегистрировать ${iface} в прошивке (ndmc interface OpkgTun${iface#opkgtun}; индекс до 31) — устройства сети через него не пойдут."
+		return 1
+	}
+	inface_ensure "${iface}"
+	is_install_stage=no
+	switch_vpn_on "${iface}" "${iface}" || return 1
+	# сторож перечитывает INFACE_ENT сам; перезапуск — чтобы table 1001 перешла сразу
+	/opt/etc/init.d/S99kvas-awg-route restart >/dev/null 2>&1
+	return 0
+}
+
+# ------------------------------------------------------------------------------------------
+#
+#	Установка клиентского конфига OpenVPN: kvas vpn ovpn <файл.ovpn>.
+#	Логин/пароль, если нужен, — через OVPN_USER/OVPN_PASS. Проверка директив,
+#	установка и откат при сбое — main/ovpn-apply (им же пользуется веб-UI).
+#
+# ------------------------------------------------------------------------------------------
+cmd_vpn_ovpn() {
+	local res
+	[ -n "${1}" ] || { error "Укажите файл: kvas vpn ovpn <файл.ovpn>"; return 1; }
+	res=$(/opt/apps/kvas/bin/main/ovpn-apply "${1}" </dev/null | tail -1)
+	case "${res}" in
+		"OK "*) warning "OpenVPN: конфиг установлен, туннель поднят (${res#OK })" ;;
+		*) error "OpenVPN: ${res#ERR }"; return 1 ;;
+	esac
+}
+
+# ------------------------------------------------------------------------------------------
+#
 #	Переключаем интерфейс клиента
 #   $1  - ask - делаем запросы на ввод данные ,
 #   	  no - список интерфейсов не обновляем
@@ -2459,7 +2509,8 @@ host_add() {
 
 	if echo "${clear_host}" | grep -qE -- "$(get_regexp_ip_or_range)" ; then
 		# если строка IP, диапазон или маска; то добавляем напрямую и без ttl
-		/opt/sbin/ipset -exist add "${IPSET_TABLE_NAME}" "${clear_host}" timeout 0 &>/dev/null
+		/opt/sbin/ipset -exist add "${IPSET_TABLE_NAME}" "${clear_host}" timeout 0 &>/dev/null \
+			|| /opt/sbin/ipset -exist add "${IPSET_TABLE_NAME}" "${clear_host}" &>/dev/null
 	elif [ "${wild}" != 'import' ] && [ "${reset}" = 'yes' ] ; then
 		# если это одиночное добавление, то можем
 		# прогреть переданный домен (без под*), 
@@ -2835,7 +2886,8 @@ cmd_import_hosts() {
 				echo -n '.'
 			fi
 
-			/opt/sbin/ipset -exist add "${IPSET_TABLE_NAME}" "${line}" timeout 0
+			/opt/sbin/ipset -exist add "${IPSET_TABLE_NAME}" "${line}" timeout 0 2>/dev/null \
+				|| /opt/sbin/ipset -exist add "${IPSET_TABLE_NAME}" "${line}"
 
 			lines_cache="${lines_cache}${line}"$'\n'
 			added_count=$((added_count + 1))

@@ -5,6 +5,7 @@
 . /opt/apps/kvas/bin/libs/route
 . /opt/apps/kvas/bin/libs/update
 . /opt/apps/kvas/bin/libs/vpn
+. /opt/apps/kvas/bin/libs/opkgtun
 . /opt/apps/kvas/bin/libs/monitor
 . /opt/apps/kvas/bin/libs/rotate
 . /opt/apps/kvas/bin/main/setup
@@ -119,7 +120,7 @@ case "${1}" in
 		;;
 	del | rm  )
 		_skip_first=1
-		_deleted=false
+		_deleted=false; _removed=
 		for _arg; do
 			[ -n "$_skip_first" ] && { _skip_first=; continue; }
 			_domains="$_domains${_domains:+ }$_arg"
@@ -134,6 +135,7 @@ case "${1}" in
 				for _ip in $(dns__get_ips_by_domain "$_dom" 2>/dev/null); do
 					/opt/sbin/ipset -exist del "${IPSET_TABLE_NAME}" "$_ip" &>/dev/null
 				done
+				_removed="$_removed $_dom"
 				_deleted=true
 				when_ok "УДАЛЕН"
 			else
@@ -141,6 +143,10 @@ case "${1}" in
 			fi
 		done
 		if $_deleted; then
+			# и IP поддоменов/CDN, которые dnsmasq добавлял для удалённых записей
+			for _ip in $(dns_log_ipset_ips "$_removed"); do
+				/opt/sbin/ipset -exist del "${IPSET_TABLE_NAME}" "$_ip" &>/dev/null
+			done
 			update_ipset refresh &>/dev/null
 			if [ -f /opt/etc/init.d/S56dnsmasq ]; then
 				/opt/etc/init.d/S56dnsmasq restart &>/dev/null
@@ -202,6 +208,8 @@ case "${1}" in
 				;;
 
 			rescan | scan)	cmd_scan_interface_list ;;
+			use)			cmd_vpn_use "${3}" ;;
+			ovpn)			cmd_vpn_ovpn "${3}" ;;
 			status | *) 	cmd_vpn_status ;;
 		esac
 		;;

@@ -1,10 +1,10 @@
-# PRD: KVASEC — селективный VPN-роутинг для Keenetic (форк под AmneziaWG)
+# PRD: KVASEC — селективный VPN-роутинг для Keenetic (форк под AmneziaWG/OpenVPN)
 
-**Версия:** 1.3.0+
+**Версия:** 1.5.x
 **Репозиторий:** https://github.com/shamanWeb/kvasec (личный форк)
 **Основа:** https://github.com/qzeleza/kvas (Apache 2.0)
 **Железо:** Keenetic (aarch64), KeeneticOS 5.x + Entware
-**Сценарий эксплуатации:** `~/Dropbox/VPN/vpn-recovery-runbook.md`
+**Сценарий эксплуатации:** `~/Dropbox/VPN/Router/vpn-recovery-runbook.md`
 
 > Глубокая карта маршрутизации и «ловушки» — в `NOTES.md`. Сборка/установка — в `BUILD.md`.
 > Этот файл — верхнеуровневое описание проекта, целей и статуса.
@@ -22,10 +22,12 @@ iptables метит трафик к этим IP, `ip rule` заворачива�
 маршрутизации на VPN-интерфейс.
 
 **Отличие этого форка:**
-- адаптирован под **AmneziaWG-туннель** (`opkgtunNN`), который создаётся awg-manager'ом
-  **в обход NDM** — из-за чего штатные механизмы kvas требуют доработок (см. §2, §6);
+- адаптирован под туннели **`opkgtunNN`**, которые создаются **в обход NDM** — из-за чего штатные
+  механизмы kvas требуют доработок (см. §2, §6). Основной — **AmneziaWG** (awg-manager), запасной —
+  **OpenVPN** из Entware (`openvpn-openssl`, `dev opkgtun31`, ставится из `.ovpn` через
+  `main/ovpn-apply`). Переключение — `kvas vpn use` / WebUI «VPN-туннель»;
 - собирается и ставится **напрямую из репозитория** (`build.sh`), без Windows/molot-SDK;
-- **Поддерживается только AmneziaWG** — другие VPN-клиенты не используются KVASEC.
+- прочие VPN-клиенты (NDM-нативные WireGuard/OpenVPN, Shadowsocks, xray) KVASEC не использует.
 
 ## 2. Как работает маршрутизация (кратко)
 
@@ -39,11 +41,15 @@ iptables метит трафик к этим IP, `ip rule` заворачива�
 | Цепочка маркировки | `KVAS_MARK` (mangle), ссылки в PREROUTING по `match-set KVAS_LIST dst` |
 | DNS клиента | DNAT `br0:53 → 127.0.0.1:9753`; dnsmasq слушает **9753** |
 | Список доменов | `/opt/etc/kvas.list`; ipset `KVAS_LIST` наполняется dnsmasq'ом |
+| Туннель | `INFACE_ENT=opkgtunNN` в `kvas.conf`; интерфейс зарегистрирован в NDM (`security-level public`, `libs/opkgtun`) |
 
 **Не-NDM opkgtunNN:** NDM-события kvas не приходят → таблицу 1001, правило и `KVAS_MARK`
 надо восстанавливать самостоятельно. Это делает watcher-демон `S99kvas-awg-route`
-(в пакете, стартует из postinst) — держит их каждые 10с. Дополнительно `100-vpn-mark`
+(в пакете, стартует из postinst) — держит их каждые 10с и перечитывает `INFACE_ENT` на каждом
+проходе (переключение туннеля подхватывается сразу). Дополнительно `100-vpn-mark`
 зарегистрирован в `/opt/etc/ndm/` для нативного пересоздания на сбросах NDM-firewall.
+Транзит LAN → туннель Keenetic пропускает только для интерфейсов, известных NDM: без
+`interface OpkgTunN` + `security-level public` (индекс ≤ 31) туннель работает лишь для самого роутера.
 
 ## 3. Сборка и установка (подробно — `BUILD.md`)
 
@@ -65,12 +71,13 @@ postinst настраивает `/opt/etc/dnsmasq.conf` идемпотентно
 opt/
 ├── bin/
 │   ├── kvas                      # точка входа CLI
-│   ├── libs/{main,vpn,check,debug,route,adblock,hosts,update,ndm_d,monitor,keen_api}
-│   ├── main/{setup,upgrade,update,adblock,dnsmasq,ipset,ipset_domain,check_vpn,adguard}
+│   ├── libs/{main,vpn,check,debug,route,adblock,hosts,update,ndm_d,monitor,rotate,opkgtun}
+│   ├── main/{setup,upgrade,update,adblock,dnsmasq,ipset,ipset_domain,check_vpn,adguard,
+│   │         awg-rotate,ovpn-apply}
 │   └── monitor/                  # Web UI (socat httpd + cgi-bin/manage.sh + www/index.html)
 ├── etc/
 │   ├── conf/{kvas.conf,kvas.list,dnsmasq.conf,kvas-doh-block.dnsmasq,adblock.sources,...}
-│   ├── init.d/{S96kvas, S99kvas-awg-route(watcher), S99adguard}
+│   ├── init.d/{S96kvas, S99kvas-awg-route(watcher), S99adguard}   # OpenVPN — S20openvpn из Entware
 │   └── ndm/                      # хуки NDM (netfilter.d/100-vpn-mark и 100-dns-local → /opt/etc/ndm)
 ```
 `bin/libs/ndm` генерируется postinst'ом из `etc/ndm/ndm` (несёт `RULE_PRIORITY`).
@@ -87,7 +94,10 @@ kvas test                      # диагностика (для opkgtun* — п�
 kvas update                    # обновить ipset/маршруты
 kvas upgrade                   # обновить пакет из GitHub-релиза форка
 kvas monitor web [stop]        # Web UI на :8085 (управление списком, автозапуск после ребута)
-kvas vpn set                   # выбор AmneziaWG-интерфейса
+kvas vpn set                   # выбор AmneziaWG-интерфейса (интерактивно)
+kvas vpn use [opkgtunN]        # переключить туннель (AWG/OpenVPN); без аргумента — список
+kvas vpn ovpn <файл.ovpn>      # установить конфиг OpenVPN (проверка, opkgtun31, откат при сбое)
+kvas rotate [on [мин]|off]     # ротация listen-port AWG (только для AWG-туннеля)
 kvas route add|del full|list|exclude <IP>   # роутинг по IP/устройствам
 kvas adblock on|off|add|del    # блокировка рекламы
 ```
@@ -101,12 +111,21 @@ kvas adblock on|off|add|del    # блокировка рекламы
 | `KVAS_MARK` слетает после установки/сбросов NDM | ✅ решено (postinst `kvas init` + watcher + регистрация `100-vpn-mark`) |
 | Лишний флаш table 1001 / бунс тоннеля при `kvas update` | ✅ решено (правки `ndm`/`cmd_kvas_init`) |
 | DoH/DoT-обход браузерами | ✅ решено (dnsmasq DoH-блок + iptables DoT 853) |
-| `kvas test` ложное «ОСТАНОВЛЕНО» для opkgtun | ✅ решено (`awg_tunnel_check`) |
+| `kvas test` ложное «ОСТАНОВЛЕНО» для opkgtun | ✅ решено (`opkgtun_check`: AWG — хэндшейк, OpenVPN — процесс) |
+| AWG-сервер заблокирован ТСПУ по IP | ✅ запасной туннель OpenVPN + переключатель (1.5.2) |
+| Туннель вне NDM работает только для роутера (FORWARD DROP) | ✅ регистрация в NDM (`libs/opkgtun`) |
+| `kvas del *.x` оставлял IP поддоменов в ipset | ✅ решено (`dns_log_ipset_ips` по журналу DNS) |
 | Сохранность `kvas.list` при `kvas upgrade` | ✅ backup/restore в коде (не проверено live) |
 | `uninstall full` может ронять интернет | ⚠️ не проверено (PRD-наследие) |
 | Опечатка `fasle` в `libs/main:256` | ⚠️ НЕ править наивно (см. `NOTES.md §4`) |
 
 ## 7. Changelog (этот форк)
+
+- **1.5.2** — переключатель туннеля AmneziaWG ⇄ OpenVPN (`kvas vpn use`, WebUI), установка `.ovpn`
+  с проверкой (allowlist директив), регистрация туннеля в NDM; `kvas del` убирает IP поддоменов,
+  `kvas ipset flush` без окна мимо туннеля, кнопка «Сбросить ipset».
+- **1.4.0–1.5.1** — ротация порта AWG, аудит безопасности WebUI, журнал DNS, мониторинг обхода
+  (подробно — PR #50–#52).
 
 - **v41** — полностью удалены Hysteria и Failover; вычищены копирайты.
 - **v39** — автозапуск Web UI после ребута (флаг в `/opt/etc`).

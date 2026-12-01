@@ -72,6 +72,7 @@ h1 { color: #58a6ff; font-size: 18px; margin-bottom: 4px; }
 .host-item .host-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wc-badge { font-size: 10px; color: #e3b341; background: #e3b34118; border: 1px solid #e3b34144; border-radius: 3px; padding: 1px 5px; margin: 0 6px; flex-shrink: 0; cursor: default; font-family: monospace; }
 .wc-add-hint { font-size: 11px; color: #8b949e; margin-top: 4px; }
+.host-risk-warn { font-size: 12px; color: #e3b341; background: #2d2208; border: 1px solid #9e6a03; border-radius: 4px; padding: 8px 10px; margin: 8px 0 4px; line-height: 1.5; }
 
 /* Monitor legacy styles */
 .device-list { margin-bottom: 12px; display: grid; grid-template-columns: repeat(2,1fr); gap: 4px; }
@@ -202,15 +203,34 @@ h1 { color: #58a6ff; font-size: 18px; margin-bottom: 4px; }
         <button class="btn btn-sm" onclick="doBackup(this)" title="Сохранить копию настроек в /opt/kvas_backup_&lt;дата&gt;: список доменов, kvas.conf, конфиги dnsmasq, dnscrypt и AdGuard, пароль веб-панели.">Бэкап</button>
         <button class="btn btn-sm" onclick="doRestore(this)" title="Вернуть настройки из самого свежего бэкапа /opt/kvas_backup_*. Текущие файлы перезаписываются. Чтобы применить их, затем нажмите «Перезапуск KVASEC».">Восстановить</button>
         <button class="btn btn-sm primary" onclick="doKvasInit(this)" title="kvas init: пересоздать правила маршрутизации и таблицу туннеля, заново наполнить список IP. Туннель не переподключается. Помогает, если обход перестал работать целиком.">Перезапуск KVASEC</button>
+        <button class="btn btn-sm" onclick="doIpsetFlush(this)" title="Крайняя мера. kvas ipset flush: очистить набор IP KVAS_LIST и кэш DNS, заново внести IP/подсети из списка. Удаление домена уже само убирает его адреса; кнопка — если в туннель всё равно идёт лишнее. Пока устройства не переспросят DNS (минуты), сайты из списка идут мимо VPN.">Сбросить ipset</button>
       </div>
       <div id="sysMsg" class="msg"></div>
     </div>
+  </div>
+
+  <!-- VPN-туннель: через какой туннель kvas пускает трафик из списков -->
+  <div class="card">
+    <h3>VPN-туннель</h3>
+    <p style="font-size:12px;color:#8b949e;margin-bottom:12px;">Через какой туннель роутер пускает трафик из списков: AmneziaWG (awg-manager) или OpenVPN (Entware, интерфейс <code>opkgtunN</code>). Переключение пересобирает маршрутизацию — до минуты.</p>
+    <div id="tunnelList"><div class="status">Загрузка...</div></div>
+    <div id="tunnelMsg" class="msg"></div>
+    <div class="card-row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px solid #30363d;padding-top:10px;">
+      <label>Конфиг OpenVPN:</label>
+      <input type="file" id="ovpnFile" accept=".ovpn,.conf" style="font-size:12px;color:#c9d1d9;">
+      <input type="text" id="ovpnUser" placeholder="логин (если нужен)" autocomplete="off" style="width:150px;padding:6px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;">
+      <input type="password" id="ovpnPass" placeholder="пароль (если нужен)" autocomplete="new-password" style="width:150px;padding:6px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;">
+      <button class="btn btn-sm primary" onclick="ovpnUpload(this)">Установить</button>
+    </div>
+    <p style="font-size:12px;color:#8b949e;margin-top:6px;">Файл проверяется: директивы, запускающие команды (up, script-security, plugin…), и ссылки на файлы роутера не принимаются, сертификаты — только встроенные в .ovpn. Туннель поднимается как opkgtun31; если за 30 с не поднимется — вернётся прежний конфиг.</p>
+    <div id="ovpnMsg" class="msg"></div>
   </div>
 
   <!-- Hosts -->
   <div class="card">
     <h3>Список доменов</h3>
     <div id="hostList" class="host-list"><div class="status">Загрузка...</div></div>
+    <div id="hostRiskWarn" class="host-risk-warn" style="display:none;"></div>
     <div class="card-row" style="flex-wrap:wrap;gap:8px;">
       <input type="text" id="hostInput" placeholder="domain.ru или *.domain.ru" style="flex:1;min-width:200px;padding:6px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-family:monospace;font-size:12px;" onkeydown="if(event.key==='Enter')hostAdd()">
       <button class="btn btn-sm primary" onclick="hostAdd()">+ Добавить</button>
@@ -512,6 +532,7 @@ function showMain() {
   document.getElementById('logoutBtn').style.display = '';
   document.getElementById('changePassBtn').style.display = '';
   loadSystemStatus();
+  loadTunnels();
   loadHosts();
   loadParentalList();
   loadAdguardStatus();
@@ -536,7 +557,7 @@ function refreshActiveTab() {
   if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.type !== 'checkbox' &&
       f.closest && f.closest('#tab-' + name)) return;
   if (name === 'dashboard') { loadDpiHistory(); loadRotateStatus(); }
-  else if (name === 'manage') { loadSystemStatus(); loadRotateStatus(); loadHosts(true); }
+  else if (name === 'manage') { loadSystemStatus(); loadTunnels(); loadRotateStatus(); loadHosts(true); }
   else if (name === 'devices') loadDeviceModes();
   else if (name === 'parental') loadParentalList();
   else if (name === 'adblock') { loadAdblockStatus(); loadAdguardStatus(); }
@@ -560,8 +581,10 @@ function loadRotateStatus() {
     var el = document.getElementById('rotateStatus');
     if (!el) return;
     var on = d && d.rotate === 'on';
-    el.textContent = on ? ('включена (каждые ' + (d.interval || 10) + ' мин)') : 'выключена';
-    el.style.color = on ? '#3fb950' : '#8b949e';
+    var idle = on && d.applies === false;   // включена, но kvas идёт не через AmneziaWG
+    el.textContent = on ? ('включена (каждые ' + (d.interval || 10) + ' мин)' +
+      (idle ? ' — не действует: туннель не AmneziaWG' : '')) : 'выключена';
+    el.style.color = idle ? '#d29922' : (on ? '#3fb950' : '#8b949e');
     if (on && d.interval) document.getElementById('rotateInterval').value = d.interval;
     var p = document.getElementById('rotatePort');
     if (p) p.textContent = (d && d.port) ? d.port : '-';
@@ -629,10 +652,93 @@ function loadSystemStatus() {
     if (d.ok) {
       document.getElementById('sysPkg').textContent = d.pkg || '-';
       document.getElementById('sysVer').textContent = d.ver || '-';
-      document.getElementById('sysMode').textContent = d.mode === 'amneziawg' ? 'AmneziaWG' : '-';
+      var kinds = {awg: 'AmneziaWG', openvpn: 'OpenVPN'};
+      document.getElementById('sysMode').textContent =
+        kinds[d.mode] ? kinds[d.mode] + (d.iface ? ' (' + d.iface + ')' : '') : '-';
       document.getElementById('sysHosts').textContent = d.hosts || '-';
     }
   });
+}
+
+function loadTunnels() {
+  api('/cgi-bin/manage.sh?action=tunnel_list', function(d){
+    var box = document.getElementById('tunnelList');
+    if (!box) return;
+    box.textContent = '';
+    if (!d.ok) { box.textContent = d.error || 'Ошибка'; return; }
+    if (!d.tunnels || !d.tunnels.length) { box.textContent = 'Туннелей opkgtunN на роутере нет'; return; }
+    var kinds = {awg: 'AmneziaWG', openvpn: 'OpenVPN'};
+    d.tunnels.forEach(function(t){
+      var row = document.createElement('div');
+      row.className = 'card-row';
+      row.style.cssText = 'align-items:center;gap:8px;flex-wrap:wrap;';
+      var name = document.createElement('span');
+      name.className = 'value';
+      name.textContent = t.iface + ' — ' + (kinds[t.kind] || t.kind) + (t.desc ? ' (' + t.desc + ')' : '');
+      var st = document.createElement('span');
+      st.style.cssText = 'font-size:12px;color:' + (t.up ? '#3fb950' : '#f85149') + ';';
+      st.textContent = t.up ? 'поднят, ' + t.ip : 'не поднят';
+      row.appendChild(name);
+      row.appendChild(st);
+      if (t.iface === d.current) {
+        var cur = document.createElement('span');
+        cur.style.cssText = 'font-size:12px;color:#58a6ff;font-weight:bold;';
+        cur.textContent = '✓ используется';
+        row.appendChild(cur);
+      } else {
+        var b = document.createElement('button');
+        b.className = 'btn btn-sm primary';
+        b.textContent = 'Использовать';
+        b.disabled = !t.up;
+        if (!t.up) b.title = 'Туннель не поднят';
+        b.onclick = function(){ tunnelUse(t.iface, b); };
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    });
+  });
+}
+
+function tunnelUse(iface, btn) {
+  if (!confirm('Пустить трафик из списков через ' + iface + '? Маршрутизация пересоберётся (до минуты).')) return;
+  apiPostBtn('/cgi-bin/manage.sh?action=tunnel_set&iface=' + encodeURIComponent(iface), btn, function(d){
+    var el = document.getElementById('tunnelMsg');
+    if (el) { el.className = d.ok ? 'msg ok' : 'msg err'; el.textContent = d.ok ? (d.msg || 'Переключено') : (d.error || 'Ошибка'); }
+    loadTunnels();
+    loadSystemStatus();
+  });
+}
+
+function ovpnUpload(btn) {
+  var inp = document.getElementById('ovpnFile');
+  var el = document.getElementById('ovpnMsg');
+  var file = inp && inp.files[0];
+  if (!file) { el.className = 'msg err'; el.textContent = 'Выберите файл .ovpn'; return; }
+  if (file.size > 65536) { el.className = 'msg err'; el.textContent = 'Файл больше 64 КБ — это не конфиг OpenVPN'; return; }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var user = document.getElementById('ovpnUser').value.trim();
+    var pass = document.getElementById('ovpnPass').value;
+    // пароль идёт в заголовке, а в заголовок браузер пускает только латиницу
+    if (!/^[\x20-\x7e]*$/.test(pass)) { el.className = 'msg err'; el.textContent = 'Пароль — только латиница, цифры и знаки'; return; }
+    var headers = {'X-KVAS-Token': AUTH_TOKEN};
+    if (pass) headers['X-KVAS-Pass'] = pass;
+    loadingBtn(btn, true);
+    el.className = 'msg';
+    el.textContent = 'Проверка и установка, перезапуск OpenVPN (до 30 с)...';
+    fetch('/cgi-bin/manage.sh?action=openvpn_upload' + (user ? '&user=' + encodeURIComponent(user) : ''),
+          {method: 'POST', headers: headers, body: e.target.result})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        loadingBtn(btn, false);
+        el.className = d.ok ? 'msg ok' : 'msg err';
+        el.textContent = d.ok ? d.msg : (d.error || 'Ошибка');
+        if (d.ok) { inp.value = ''; document.getElementById('ovpnPass').value = ''; }
+        loadTunnels();
+      })
+      .catch(function(err){ loadingBtn(btn, false); el.className = 'msg err'; el.textContent = err.message; });
+  };
+  reader.readAsText(file);
 }
 
 function doCheckUpdate(btn) {
@@ -663,6 +769,7 @@ function loadHosts(quiet) {
   api('/cgi-bin/manage.sh?action=hosts', function(d){
     if (!quiet) hideProgress();
     if (!d.ok) { el.innerHTML = '<div class="status status-err">' + esc(d.error||'error') + '</div>'; return; }
+    showHostRisks(d.hosts || []);
     if (!d.hosts || !d.hosts.length) { el.innerHTML = '<div class="status" style="color:#8b949e;">Список пуст</div>'; return; }
     el.innerHTML = '';
     allHosts = d.hosts;
@@ -683,6 +790,55 @@ function loadHosts(quiet) {
 }
 
 var allHosts = [];
+
+// Адреса, по которым ОС и браузеры проверяют «есть ли интернет». Если запись списка их
+// покрывает, проверка идёт через туннель: упал туннель (kvas при этом режет трафик
+// к доменам списка) — устройства считают Wi-Fi сетью без интернета, Android уводит
+// приложения в мобильную сеть, и локальные ресурсы (NAS, принтер) пропадают.
+var CONNECTIVITY_CHECK_HOSTS = [
+  'connectivitycheck.gstatic.com', 'www.gstatic.com', 'www.google.com', 'clients3.google.com',
+  'connectivitycheck.android.com', 'captive.apple.com', 'www.apple.com',
+  'www.msftconnecttest.com', 'www.msftncsi.com', 'detectportal.firefox.com',
+  'connectivity-check.ubuntu.com', 'nmcheck.gnome.org', 'network-test.debian.org',
+  'connect.rom.miui.com', 'wifi.vivo.com.cn', 'connectivitycheck.platform.hicloud.com'
+];
+
+function showHostRisks(hosts) {
+  var box = document.getElementById('hostRiskWarn');
+  if (!box) return;
+  var hits = [];
+  hosts.forEach(function(h){
+    var e = String(h).toLowerCase().replace(/^\*\.?/, '');
+    if (!e) return;
+    // запись kvas.list покрывает сам домен и все поддомены (как ipset=/x/ в dnsmasq)
+    var covered = CONNECTIVITY_CHECK_HOSTS.filter(function(c){
+      return c === e || c.slice(-(e.length + 1)) === '.' + e;
+    });
+    if (covered.length) hits.push({entry: h, covered: covered});
+  });
+  if (!hits.length) { box.style.display = 'none'; box.textContent = ''; return; }
+  box.textContent = '';
+  var head = document.createElement('div');
+  head.style.fontWeight = '600';
+  head.textContent = '⚠ В списке есть адреса проверки интернета:';
+  box.appendChild(head);
+  hits.forEach(function(x){
+    var row = document.createElement('div');
+    var code = document.createElement('code');
+    code.textContent = x.entry;
+    row.appendChild(code);
+    row.appendChild(document.createTextNode(' — покрывает ' + x.covered.join(', ')));
+    box.appendChild(row);
+  });
+  var tail = document.createElement('div');
+  tail.style.marginTop = '4px';
+  tail.textContent = 'Телефоны и компьютеры проверяют по ним, есть ли в Wi-Fi интернет. '
+    + 'Если туннель упадёт или выключен, проверка не пройдёт: устройство решит, что Wi-Fi без интернета, '
+    + 'Android переключит приложения на мобильную сеть, и пропадёт доступ к локальным устройствам (NAS, принтер). '
+    + 'Если домен не заблокирован, лучше убрать его из списка.';
+  box.appendChild(tail);
+  box.style.display = '';
+}
 
 function filterHosts() {
   var query = document.getElementById('hostSearch').value.toLowerCase();
@@ -861,6 +1017,17 @@ function doKvasInit(btn) {
   });
 }
 
+function doIpsetFlush(btn) {
+  if (!confirm('Сбросить ipset KVAS_LIST и кэш DNS?\n\nПока устройства не переспросят DNS (обычно несколько минут), '
+    + 'сайты из списка будут идти напрямую, мимо VPN. Удаление домена из списка и так убирает его адреса — '
+    + 'сброс нужен, только если в туннель всё равно идёт лишнее.')) return;
+  apiBtn('/cgi-bin/manage.sh?action=ipset_flush', btn, function(d){
+    var el = document.getElementById('sysMsg');
+    if (d.ok) { el.className = 'msg ok'; el.textContent = d.msg; }
+    else { el.className = 'msg err'; el.textContent = d.error || 'error'; }
+  });
+}
+
 function doBackup(btn) {
   apiBtn('/cgi-bin/manage.sh?action=backup', btn, function(d){
     var el = document.getElementById('sysMsg');
@@ -919,16 +1086,26 @@ function setDpiUI(suffix, d) {
     return;
   }
   var r = d.drops_per_min || 0, lp = d.loss_pct || 0;
+  var hs = d.handshake_age;
+  // хэндшейк есть только у AmneziaWG; у OpenVPN (kind=openvpn) его нет — не судим по нему
+  var awg = !d.kind || d.kind === 'awg';
   // Пороги откалиброваны по реальному фону порта 443 (~0.7/мин, 0% потерь):
   // до 5/мин и 0% — фоновый шум (чисто); всплеск/потери — интерференция.
   var level, color, label;
-  if (r <= 5 && lp < 1) { level='🟢'; color='#3fb950'; label='чисто, DPI не мешает'; }
+  if (awg && (hs === undefined || hs === null || hs < 0 || hs > 300)) {
+    // хэндшейка нет/старше 5 мин → туннель не отвечает (при живом keepalive 25-35с
+    // рабочий туннель рехэндшейкает в пределах ~3 мин). 0 дропов тут ≠ «чисто».
+    level='🔴'; color='#f85149'; label='туннель не отвечает (сервер недоступен?)';
+  } else if (r <= 5 && lp < 1) { level='🟢'; color='#3fb950'; label='чисто, DPI не мешает'; }
   else if (r <= 30 && lp <= 5) { level='🟡'; color='#d29922'; label='лёгкая интерференция'; }
   else { level='🔴'; color='#f85149'; label='активная блокировка / троттлинг'; }
   eLed.textContent = level + ' ' + label; eLed.style.color = color;
   if (eRate) { eRate.textContent = r + (suffix==='dash' ? '/мин' : ' пакетов/мин'); eRate.style.color = color; }
   if (eLoss) { eLoss.textContent = lp + '%'; eLoss.style.color = color; }
-  if (eHs) { var h = fmtHsAge(d.handshake_age); eHs.textContent = h.t; eHs.style.color = h.c; }
+  if (eHs) {
+    if (awg) { var h = fmtHsAge(d.handshake_age); eHs.textContent = h.t; eHs.style.color = h.c; }
+    else { eHs.textContent = '— (OpenVPN)'; eHs.style.color = '#8b949e'; }
+  }
   if (eTot) eTot.textContent = (d.drops_total || 0).toLocaleString('ru-RU');
 }
 

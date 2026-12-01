@@ -430,33 +430,27 @@ cmd_debug_dns() {
 }
 
 cmd_ipset_flush() {
+	local rc=0
 	echo -n 'Очистка IPSet...'
-	/opt/sbin/ipset flush "${IPSET_TABLE_NAME}"
+	/opt/sbin/ipset flush "${IPSET_TABLE_NAME}" || rc=1
+	/opt/sbin/ipset flush "${IPSET_TABLE_NAME}6" &>/dev/null
 	echo 'сделана.'
 
+	# IP/подсети из списка возвращаем сразу, до долгого рестарта DNS: dnsmasq их не
+	# добавит (Telegram ходит по IP), и всё это время они шли бы мимо туннеля
+	echo -n 'Заполнение IPSet IP из списка...'
+	/opt/apps/kvas/bin/main/ipset &>/dev/null || rc=1
+	echo 'сделано.'
+
 	# Как минимум DNSMasq при попадании в кэш не заполняет IPSet
-	# А в нём у нас clear-on-reload
 	echo -n 'Сброс кэша DNS...'
 	if has_adguard_enable ; then
 		local service="${ADGUARDHOME_DEMON}"
 	else
 		local service="${DNSMASQ_DEMON}"
 	fi
-	"${service}" restart &> /dev/null
-	echo 'сделана.'
-
-	echo -n 'Заполнение IPSet IP из списка..'
-	local count=0
-	IFS=$'\n'
-	for ip_or_range in $(grep -E -- "$(get_regexp_ip_or_range)" '/opt/etc/kvas.list'); do
-		/opt/sbin/ipset -exist add "${IPSET_TABLE_NAME}" "${ip_or_range}" timeout 0
-
-		count=$((count + 1))
-		if [ "$(( ${count} % 50 ))" -eq 0 ]; then
-			echo -n '.'
-		fi
-	done
-	echo 'сделано.'
+	"${service}" restart &> /dev/null || rc=1
+	echo 'сделан.'
 
 	echo
 	echo 'На ПК запустите cmd от администратора и выполните там ipconfig /flushdns'
@@ -464,6 +458,7 @@ cmd_ipset_flush() {
 	echo 'В командной строке введите nslookup myip2.ru'
 	echo 'Проверьте заполнение списка через kvas ipset'
 	echo
+	return ${rc}
 }
 
 cmd_ipset_add() {

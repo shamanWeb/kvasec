@@ -1,0 +1,38 @@
+#!/bin/sh
+#------------------------------------------------------------------------------
+#
+#	ПАКЕТ KVASEC
+#
+#------------------------------------------------------------------------------
+#
+#	Регистрация туннеля opkgtunN в прошивке (NDM). Самостоятельный, без libs/main:
+#	его подключают и kvas (libs/vpn), и main/ovpn-apply.
+#
+#	Транзит из LAN в интерфейс, которого NDM не знает, режет политика FORWARD (DROP):
+#	с самого роутера туннель работает, пакеты помечаются, а у устройств сети трафик
+#	из списков пропадает. Регистрация — как у awg-manager (interface OpkgTunN,
+#	security-level public), но без «ip global» (прошивка не должна уводить через
+#	туннель весь интернет) и без адреса (его ставит сам клиент VPN).
+#	Индекс OpkgTun в NDM — не больше 31.
+#
+# ------------------------------------------------------------------------------
+
+# security-level интерфейса OpkgTunN по данным NDM (пусто — не зарегистрирован)
+opkgtun_ndm_level() {
+	curl -s -m 5 "http://127.0.0.1:79/rci/show/interface/OpkgTun${1#opkgtun}" 2>/dev/null \
+		| sed -n 's/.*"security-level": *"\([a-z]*\)".*/\1/p' | head -1
+}
+
+# opkgtun_ndm_register <opkgtunN> — 0, если интерфейс (уже или теперь) public в NDM
+opkgtun_ndm_register() {
+	_ot_n="OpkgTun${1#opkgtun}"
+	case "${1}" in opkgtun[0-9]|opkgtun[0-9][0-9]) ;; *) return 1 ;; esac
+	command -v ndmc >/dev/null 2>&1 || return 0	# не Keenetic — регистрировать негде
+	[ "$(opkgtun_ndm_level "${1}")" = public ] && return 0
+	ndmc -c "interface ${_ot_n}" >/dev/null 2>&1 || return 1
+	ndmc -c "interface ${_ot_n} description kvas-tunnel" >/dev/null 2>&1
+	ndmc -c "interface ${_ot_n} security-level public" >/dev/null 2>&1 || return 1
+	ndmc -c "system configuration save" >/dev/null 2>&1
+	# не верим кодам возврата — перечитываем
+	[ "$(opkgtun_ndm_level "${1}")" = public ]
+}
