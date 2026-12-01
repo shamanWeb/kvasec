@@ -126,13 +126,18 @@ dnsmasq_check() {
 #	 Проверяем работу vpn
 #
 # ------------------------------------------------------------------------------------------
-#	Прямая проверка НЕ-NDM AmneziaWG-туннеля (opkgtunNN).
-#	NDM RCI его не видит (INFACE_CLI пуст), поэтому обычная vpn_check даёт
-#	ложное «ОСТАНОВЛЕНО» и пытается бунсить несуществующий интерфейс.
-awg_tunnel_check(){
-	local iface="${1}"
+#	Прямая проверка НЕ-NDM туннеля opkgtunNN (AmneziaWG или OpenVPN из Entware).
+#	NDM RCI его не видит, поэтому обычная vpn_check даёт ложное «ОСТАНОВЛЕНО»
+#	и пытается бунсить несуществующий интерфейс.
+opkgtun_check(){
+	local iface="${1}" kind
+	kind=$(tunnel_kind "${iface}")
 
-	ready "Состояние AmneziaWG-туннеля ${iface}"
+	case "${kind}" in
+		awg)     ready "Состояние AmneziaWG-туннеля ${iface}" ;;
+		openvpn) ready "Состояние OpenVPN-туннеля ${iface}" ;;
+		*)       ready "Состояние туннеля ${iface}" ;;	# интерфейса нет — тип не определить
+	esac
 	if /opt/sbin/ip a show "${iface}" 2>/dev/null | grep -q 'inet '; then
 		when_ok "ПОДКЛЮЧЕНО"
 	else
@@ -140,9 +145,14 @@ awg_tunnel_check(){
 		return
 	fi
 
-	ready "Последнее рукопожатие"
-	local hs=$(awg show "${iface}" 2>/dev/null | sed -n 's/.*latest handshake: //p')
-	[ -n "${hs}" ] && when_ok "${hs}" || when_bad "НЕТ"
+	if [ "${kind}" = awg ]; then
+		ready "Последнее рукопожатие"
+		local hs=$(awg show "${iface}" 2>/dev/null | sed -n 's/.*latest handshake: //p')
+		[ -n "${hs}" ] && when_ok "${hs}" || when_bad "НЕТ"
+	else
+		ready "Процесс OpenVPN"
+		pidof openvpn >/dev/null 2>&1 && when_ok "ЗАПУЩЕН" || when_bad "НЕ ЗАПУЩЕН"
+	fi
 
 	ready "Таблица маршрутов 1001 -> ${iface}"
 	/opt/sbin/ip route show table 1001 2>/dev/null | grep -q "^default.*dev ${iface}" \
@@ -162,10 +172,10 @@ awg_tunnel_check(){
 
 vpn_check(){
 
-#	Ветка для НЕ-NDM AmneziaWG-туннеля — проверяем туннель напрямую, минуя NDM RCI.
+#	Ветка для НЕ-NDM туннеля opkgtunNN — проверяем туннель напрямую, минуя NDM RCI.
 	ent_iface=$(get_config_value INFACE_ENT 2>/dev/null | tr -d ' \r')
 	case "${ent_iface}" in
-		opkgtun*) awg_tunnel_check "${ent_iface}"; return ;;
+		opkgtun*) opkgtun_check "${ent_iface}"; return ;;
 	esac
 
 	vpn_cli_desc=$(get_current_vpn_interface "cli_desc")

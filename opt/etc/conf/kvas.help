@@ -3,7 +3,7 @@
 -------------------------------------------------------------------
 Пакет представляет собой обвязку или интерфейс командной строки
 для защиты Вашего соединения при обращении к определенным доменам.
-Поддержка: только AmneziaWG-интерфейсы (opkgtun)
+Поддержка: туннели opkgtun — AmneziaWG (awg-manager) и OpenVPN (Entware)
 
 == ОСНОВНЫЕ ==
 
@@ -31,6 +31,9 @@ kvas restore [путь]          - восстановить настройки �
 
 kvas vpn                     - текущий VPN интерфейс и состояние
 kvas vpn set                 - выбрать AmneziaWG-интерфейс из списка
+kvas vpn use [opkgtunN]      - переключить туннель (AmneziaWG или OpenVPN); без аргумента — список
+kvas vpn ovpn <файл.ovpn>    - установить конфиг OpenVPN (проверка, туннель opkgtun31);
+                               логин/пароль, если нужен: OVPN_USER=.. OVPN_PASS=.. kvas vpn ovpn ..
 kvas vpn reset               - обновить iptables для VPN
 kvas vpn rescan|scan         - сканирование интерфейсов роутера
 kvas vpn net|guest           - правила для гостевой/VPN сети

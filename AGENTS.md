@@ -452,3 +452,54 @@ gzip(tar( debian-binary + control.tar.gz + data.tar.gz )), строки с LF.
 3. Два сторожа одновременно (два параллельных `restart`) → гонка check-then-add в ndm →
    дубли `PREROUTING -j KVAS_MARK`. **Фикс**: mkdir-лок + `kill_others` в stop + `dedupe_rules`
    (PREROUTING-прыжки, DoT 853) и дедуп ip rule.
+
+## Переключатель туннеля: AmneziaWG ⇄ OpenVPN (2026-12-01)
+
+**Зачем**: AWG-сервер заблокировали по IP — нужен был запасной туннель без переделки kvas.
+**Приём**: OpenVPN из Entware (`openvpn-openssl`, `/opt/etc/init.d/S20openvpn`, конфиг
+`/opt/etc/openvpn/openvpn.conf`) с **`dev opkgtunNN`** вместо `dev tun` — kvas уже работает с
+любым `opkgtun*`, NDM в него не лезет. В конфиге обязательно **`route-nopull`** (иначе сервер
+пушит маршруты/redirect-gateway и перехватывает весь трафик роутера) и `log /tmp/…` (не флеш).
+NAT отдельно не нужен: правило прошивки `_NDM_MASQ -s 192.168.1.0/24 ! -o br0` маскирует LAN
+на любом исходящем интерфейсе.
+
+**Тип туннеля** (`tunnel_kind` в libs/main и manage.sh): `awg show <if>` срабатывает → `awg`,
+иначе → `openvpn`; в `ip -d link` у AWG `amneziawg`, у OpenVPN `tun`.
+- `kvas vpn use [opkgtunN]` (libs/vpn `cmd_vpn_use`) — неинтерактивное переключение поверх
+  `switch_vpn_on`; без аргумента — список. Дописывает строку в inface_equals (`inface_ensure`,
+  точное сравнение), перезапускает сторож.
+- Сторож `S99kvas-awg-route` **перечитывает INFACE_ENT на каждом проходе** (раньше читал один
+  раз при старте и после переключения возвращал table 1001 на старый туннель). Строка в
+  inface_equals — точное сравнение (`grep -q "$IFACE"` путал opkgtun1/opkgtun10); IPGW — строго с
+  устройства (`ip -4 addr show dev`). Маршрут `default via <свой IP> dev` годится и для OpenVPN /24.
+- `libs/check` `opkgtun_check`: хэндшейк только у AWG, у OpenVPN — процесс openvpn.
+- WebUI «Управление» → карточка **«VPN-туннель»**: `tunnel_list` (туннели, тип, IP, текущий) и
+  `tunnel_set` (**POST**, через `kvas vpn use`; успех только после readback: INFACE_ENT + default в
+  table 1001). `system_status.mode` = awg|openvpn + `iface`; `tunnel_dpi` отдаёт `kind`, дашборд
+  судит по хэндшейку только для AWG.
+- Ротация порта (`main/awg-rotate`) работает только если INFACE_ENT — AWG.
+- Переключение ~35 с (внутри `kvas init`).
+- **Загрузка .ovpn** — `main/ovpn-apply <файл> [--check]` (вывод `OK <ip>` / `ERR <причина>`);
+  CLI `kvas vpn ovpn <файл>` (логин/пароль — env `OVPN_USER`/`OVPN_PASS`), WebUI — та же карточка,
+  `openvpn_upload` (**POST**, тело = файл ≤64 КБ, пароль в заголовке `X-KVAS-Pass`, не в URL).
+  Валидация — **allowlist** директив клиента (запрет по списку обходится, проверено на OpenVPN 2.7:
+  `"up" /bin/sh` — кавычки снимаются и с имени; `setenv opt up …` исполняет `up`; третий аргумент
+  `http-proxy` — файл логина, уходит на прокси). Имя — только `[a-z0-9-]`; `setenv opt`/
+  `FORWARD_COMPATIBLE` выбрасываются; ссылки на файлы (`ca/cert/key/tls-*/auth-user-pass <файл>`,
+  authfile у прокси) — отказ, только inline-блоки; `verb` >4 → 3; нужны `client` и `remote`.
+  Подъём = IP на dev у НОВОГО pid (строку «Initialization Sequence Completed» не ждать — `mute` её глушит). Срезаются
+  `dev/route*/redirect-gateway/log/status/daemon/cd/chroot…`, дописываются `dev opkgtun31`,
+  `route-nopull`, `log /tmp/openvpn-kvas.log`. Ставит `client.ovpn` + `openvpn.conf` (бэкап `.bak`),
+  ждёт IP на opkgtun31 до 30 с, при неудаче откатывает. Тест — `tests/test_ovpn_apply.sh`.
+- **opkgtun31** для OpenVPN: awg-manager нумерует свои с opkgtun10 подряд, а 31 — предел индекса
+  `OpkgTun` в NDM (90 — «index is too large»).
+- **Туннель ОБЯЗАТЕЛЬНО зарегистрирован в NDM** (`libs/opkgtun` `opkgtun_ndm_register` — зовут `ovpn-apply`
+  и `kvas vpn use` ДО переключения: `interface OpkgTun31`, `security-level public`, БЕЗ `ip global` и
+  адреса, `system configuration save`; успех — по перечитанному security-level, тест `test_opkgtun_ndm.sh`). Без этого политика
+  FORWARD (DROP) режет транзит из LAN в незнакомый прошивке интерфейс: с роутера (`curl --interface`)
+  туннель работает, пакеты помечаются, но tx туннеля 0 и у устройств сети трафик из списков пропадает
+  (2026-12-01, так было на opkgtun90/opkgtun11). Проверять обход — по устройству/счётчикам, не с роутера.
+
+**Известное, не исправлено**: ndm:69 `grep -zoP` (busybox без -z/-P — печатает справку, ветка ndw4
+не работает); сторож при пустом наборе fwmark-правил чинит и table 4096 (fwmark 0xffffaaa — в
+iptables её никто не ставит, спор с NDM за default, сотни строк в логе).

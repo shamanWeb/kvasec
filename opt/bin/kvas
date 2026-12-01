@@ -5,6 +5,7 @@
 . /opt/apps/kvas/bin/libs/route
 . /opt/apps/kvas/bin/libs/update
 . /opt/apps/kvas/bin/libs/vpn
+. /opt/apps/kvas/bin/libs/opkgtun
 . /opt/apps/kvas/bin/libs/monitor
 . /opt/apps/kvas/bin/libs/rotate
 . /opt/apps/kvas/bin/main/setup
@@ -202,6 +203,8 @@ case "${1}" in
 				;;
 
 			rescan | scan)	cmd_scan_interface_list ;;
+			use)			cmd_vpn_use "${3}" ;;
+			ovpn)			cmd_vpn_ovpn "${3}" ;;
 			status | *) 	cmd_vpn_status ;;
 		esac
 		;;

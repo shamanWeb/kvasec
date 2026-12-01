@@ -228,6 +228,25 @@ inface_field() {
 	awk -F'|' -v e="$1" -v c="${2:-1}" '$2 == e { print $c; exit }' "${INFACE_NAMES_FILE}" 2>/dev/null
 }
 
+# Тип туннеля opkgtunNN: awg — AmneziaWG (awg-manager), openvpn — любой другой
+# tun-интерфейс с таким именем (OpenVPN из Entware с `dev opkgtunNN`), none — нет интерфейса.
+tunnel_kind() {
+	[ -n "$1" ] && [ -d "/sys/class/net/$1" ] || { echo none; return; }
+	if /opt/sbin/awg show "$1" >/dev/null 2>&1; then echo awg; else echo openvpn; fi
+}
+
+# Строка туннеля в inface_equals (vpn_on берёт оттуда описание). Сравнение точное по
+# полю 2; описание — по типу туннеля.
+inface_ensure() {
+	[ -n "$1" ] || return 1
+	awk -F'|' -v e="$1" '$2 == e { f = 1 } END { exit !f }' "${INFACE_NAMES_FILE}" 2>/dev/null && return 0
+	if [ "$(tunnel_kind "$1")" = awg ]; then
+		echo "$1|$1|AmneziaWG" >> "${INFACE_NAMES_FILE}"
+	else
+		echo "$1|$1|OpenVPN" >> "${INFACE_NAMES_FILE}"
+	fi
+}
+
 _list_entry_base() {
 	local e="${1#\*}"
 	printf '%s' "${e#.}"

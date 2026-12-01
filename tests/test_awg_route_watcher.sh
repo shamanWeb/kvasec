@@ -53,6 +53,18 @@ grep -F 'grep -c "^${RPRIO}:.*fwmark ${MARK}.*lookup ${RTABLE}"' "$WATCHER" >/de
 grep -F -- 'grep -c -- "--save-mark"' "$WATCHER" >/dev/null
 grep -F 'KVAS_DNS восстановлен' "$WATCHER" >/dev/null
 
+# Переключение туннеля (kvas vpn use / веб-UI) меняет INFACE_ENT: сторож обязан
+# перечитывать его в цикле, иначе возвращал бы table 1001 на прежний туннель.
+sed -n '/^watcher()/,/^}/p' "$WATCHER" | grep -F '_ent=$(sed -n' >/dev/null
+sed -n '/^watcher()/,/^}/p' "$WATCHER" | grep -F 'туннель сменён' >/dev/null
+# inface_equals: точное сравнение имени (opkgtun1 ≠ opkgtun10), без grep по подстроке.
+grep -F 'grep -q "$IFACE" "$IFEQ"' "$WATCHER" >/dev/null && exit 1
+sed -n '/^ensure_ifeq()/,/^}/p' "$WATCHER" >"$TMP/ifeq.sh"
+printf '%s\n' 'opkgtun10|opkgtun10|AmneziaWG-3.1' >"$TMP/ifeq"
+IFEQ="$TMP/ifeq" sh -c '. "$1"; ensure_ifeq opkgtun10; ensure_ifeq opkgtun1' _ "$TMP/ifeq.sh"
+[ "$(grep -c '^opkgtun10|' "$TMP/ifeq")" = 1 ]
+[ "$(grep -c '^opkgtun1|' "$TMP/ifeq")" = 1 ]
+
 # busybox `kill -0 ""` succeeds, so an unguarded pidfile check made start()
 # exit immediately and the watcher never ran after install.
 grep -E 'kill -0 "\$\(cat' "$WATCHER" >/dev/null && exit 1

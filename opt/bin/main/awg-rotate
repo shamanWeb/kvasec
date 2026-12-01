@@ -32,9 +32,11 @@ if [ "${1}" != "force" ]; then
 	[ "$(( now - last ))" -lt "$(( interval * 60 - 20 ))" ] && exit 0
 fi
 
-# активный AmneziaWG-интерфейс (opkgtunNN)
-iface=$("${AWG_BIN}" show interfaces 2>/dev/null | tr ' \t' '\n' | grep -m1 '^opkgtun')
-[ -n "${iface}" ] || exit 0
+# туннель, через который сейчас идёт kvas; ротируем, только если это AmneziaWG
+# (OpenVPN из Entware так не переключают — на нём ротация молча пропускается)
+iface=$(sed -n 's/^INFACE_ENT=//p' /opt/etc/kvas.conf 2>/dev/null | tr -d ' \r')
+case "${iface}" in opkgtun*) : ;; *) exit 0 ;; esac
+"${AWG_BIN}" show "${iface}" >/dev/null 2>&1 || exit 0
 
 # случайный порт 20000..59999
 rnd=$(od -An -N2 -tu2 /dev/urandom 2>/dev/null | tr -d ' ')

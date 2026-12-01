@@ -29,6 +29,15 @@ ADGUARD_WEB_BACKUP=/opt/kvas_backup/web-adguard-dns
 AWK_JESC='function jesc(s,  o, i, c) { o = ""; for (i = 1; i <= length(s); i++) { c = substr(s, i, 1); if (c == "\\" || c == "\"") o = o "\\" c; else if (c < " ") o = o " "; else o = o c } return o }
 '
 
+INFACE_EQ_FILE=/opt/etc/inface_equals
+
+# Тип туннеля opkgtunNN: awg | openvpn (любой не-AWG tun с таким именем) | none.
+# Тот же признак, что tunnel_kind в libs/main (CGI библиотеки kvas не подключает).
+tunnel_kind() {
+	[ -n "$1" ] && [ -d "/sys/class/net/$1" ] || { echo none; return; }
+	if /opt/sbin/awg show "$1" >/dev/null 2>&1; then echo awg; else echo openvpn; fi
+}
+
 json_str() { printf '%s' "$1" | jq -Rs '.' 2>/dev/null || printf '"%s"' "$1" | sed 's/"/\\"/g'; }
 json_error() { printf '{"error":%s}\n' "$(json_str "$1")"; exit 0; }
 json_ok()    { printf '{"ok":true,"msg":%s}\n' "$(json_str "$1")"; exit 0; }
@@ -530,8 +539,10 @@ main() {
 			kvaspkg_name=$(echo "$kvaspkg" | awk '{print $1}')
 			kvaspkg_ver=$(echo "$kvaspkg" | awk '{print $3}')
 			host_count=$(wc -l < "$KVAS_LIST" 2>/dev/null || echo 0)
-			printf '{"ok":true,"pkg":%s,"ver":%s,"mode":"amneziawg","hosts":%s}\n' \
-				"$(json_str "$kvaspkg_name")" "$(json_str "$kvaspkg_ver")" "$host_count"
+			ent=$(sed -n 's/^INFACE_ENT=//p' "$KVAS_CONF_FILE" 2>/dev/null | tr -d ' \r')
+			printf '{"ok":true,"pkg":%s,"ver":%s,"mode":"%s","iface":%s,"hosts":%s}\n' \
+				"$(json_str "$kvaspkg_name")" "$(json_str "$kvaspkg_ver")" "$(tunnel_kind "$ent")" \
+				"$(json_str "$ent")" "$host_count"
 			;;
 		hosts)
 			check_token "$token"
@@ -751,11 +762,77 @@ main() {
 				fi
 			fi
 			echo "$rx_drop $rx_pkts $now" > "$prev_file"
-			hs=$(awg show "$iface" latest-handshakes 2>/dev/null | awk '{print $2; exit}')
+			# хэндшейк есть только у AmneziaWG; у OpenVPN его нет — UI по kind его не учитывает
+			kind=$(tunnel_kind "$iface")
 			hs_age=-1
-			[ -n "$hs" ] && [ "$hs" -gt 0 ] 2>/dev/null && hs_age=$((now - hs))
-			printf '{"ok":true,"up":true,"drops_total":%s,"drops_per_min":%s,"loss_pct":%s,"handshake_age":%s}\n' \
-				"${rx_drop:-0}" "${rate:-0}" "${loss_pct:-0}" "${hs_age:--1}"
+			if [ "$kind" = awg ]; then
+				hs=$(awg show "$iface" latest-handshakes 2>/dev/null | awk '{print $2; exit}')
+				[ -n "$hs" ] && [ "$hs" -gt 0 ] 2>/dev/null && hs_age=$((now - hs))
+			fi
+			printf '{"ok":true,"up":true,"kind":"%s","drops_total":%s,"drops_per_min":%s,"loss_pct":%s,"handshake_age":%s}\n' \
+				"$kind" "${rx_drop:-0}" "${rate:-0}" "${loss_pct:-0}" "${hs_age:--1}"
+			;;
+		tunnel_list)
+			# Туннели opkgtunNN на роутере (AmneziaWG и OpenVPN) и какой из них выбран в kvas.
+			check_token "$token"
+			cur=$(sed -n 's/^INFACE_ENT=//p' "$KVAS_CONF_FILE" 2>/dev/null | tr -d ' \r')
+			printf '{"ok":true,"current":%s,"tunnels":[' "$(json_str "$cur")"
+			sep=''
+			for d in /sys/class/net/opkgtun*; do
+				[ -d "$d" ] || continue
+				n=${d##*/}
+				printf '%s' "$n" | grep -qE '^opkgtun[0-9]+$' || continue
+				ip4=$(ip -4 addr show dev "$n" 2>/dev/null | awk '/inet / { sub(/\/.*/, "", $2); print $2; exit }')
+				desc=$(awk -F'|' -v e="$n" '$2 == e { print $3; exit }' "$INFACE_EQ_FILE" 2>/dev/null)
+				up=false
+				[ -n "$ip4" ] && up=true
+				printf '%s{"iface":"%s","kind":"%s","ip":"%s","up":%s,"desc":%s}' \
+					"$sep" "$n" "$(tunnel_kind "$n")" "$ip4" "$up" "$(json_str "$desc")"
+				sep=','
+			done
+			printf ']}\n'
+			;;
+		tunnel_set)
+			# Переключение туннеля kvas через `kvas vpn use` (пересобирает маршрутизацию,
+			# перезапускает сторож). Успех — только после readback: INFACE_ENT сменился и
+			# default в table 1001 встал на выбранный интерфейс.
+			check_token "$token"
+			[ "$REQUEST_METHOD" = "POST" ] || json_error "POST required"
+			ifc=$(query_param iface)
+			printf '%s' "$ifc" | grep -qE '^opkgtun[0-9]+$' || json_error "неверное имя туннеля"
+			[ -d "/sys/class/net/$ifc" ] || json_error "туннель $ifc на роутере не найден"
+			"$KVAS_BIN" vpn use "$ifc" >/dev/null 2>&1
+			now_ent=$(sed -n 's/^INFACE_ENT=//p' "$KVAS_CONF_FILE" 2>/dev/null | tr -d ' \r')
+			[ "$now_ent" = "$ifc" ] || json_error "не удалось переключить туннель на $ifc"
+			# на паузе сторож не работает и маршрут не ставится — это не ошибка переключения
+			[ -f /opt/etc/kvas.paused ] && json_ok "Туннель $ifc выбран; kvas на паузе — маршрут появится после снятия паузы"
+			n=0
+			until ip route show table 1001 2>/dev/null | grep -qE "^default .*dev $ifc( |\$)"; do
+				[ "$n" -ge 10 ] && json_error "туннель выбран, но маршрут в table 1001 не встал — см. kvas vpn"
+				sleep 1
+				n=$((n + 1))
+			done
+			json_ok "Трафик из списков идёт через $ifc"
+			;;
+		openvpn_upload)
+			# Установка клиентского конфига OpenVPN (.ovpn). Тело POST — файл; логин — query
+			# user, пароль — заголовок X-KVAS-Pass (httpd не пишет в лог ни query, ни заголовки).
+			# Проверка директив, установка и откат при сбое — main/ovpn-apply.
+			check_token "$token"
+			[ "$REQUEST_METHOD" = "POST" ] || json_error "POST required"
+			[ "${CONTENT_LENGTH:-0}" -gt 0 ] 2>/dev/null || json_error "файл не передан"
+			[ "$CONTENT_LENGTH" -le 65536 ] || json_error "файл больше 64 КБ — это не конфиг OpenVPN"
+			up_tmp=$(mktemp /tmp/kvas-ovpn-upload.XXXXXX) || json_error "нет места во /tmp"
+			chmod 600 "$up_tmp"
+			head -c "$CONTENT_LENGTH" > "$up_tmp" 2>/dev/null
+			res=$(OVPN_USER="$(query_param user)" OVPN_PASS="$HTTP_X_KVAS_PASS" \
+				/opt/apps/kvas/bin/main/ovpn-apply "$up_tmp" </dev/null 2>/dev/null | tail -1)
+			rm -f "$up_tmp"
+			case "$res" in
+				"OK "*) json_ok "Конфиг установлен, туннель OpenVPN поднят (${res#OK })" ;;
+				"ERR "*) json_error "${res#ERR }" ;;
+				*) json_error "не удалось установить конфиг" ;;
+			esac
 			;;
 		dpi_history)
 			# История DPI-интерференции для графика (собирается cron-скриптом
@@ -937,7 +1014,11 @@ main() {
 			fi
 			rif=$(/opt/sbin/awg show interfaces 2>/dev/null | tr ' \t' '\n' | grep -m1 '^opkgtun')
 			rport=$(/opt/sbin/awg show "$rif" 2>/dev/null | sed -n 's/.*listening port: //p' | tr -dc '0-9')
-			printf '{"ok":true,"rotate":"%s","interval":%s,"port":"%s"}\n' "$rstate" "$rint" "$rport"
+			# ротация действует, только когда kvas идёт через AmneziaWG (см. main/awg-rotate)
+			ent=$(sed -n 's/^INFACE_ENT=//p' "$KVAS_CONF_FILE" 2>/dev/null | tr -d ' \r')
+			applies=false
+			[ "$(tunnel_kind "$ent")" = awg ] && applies=true
+			printf '{"ok":true,"rotate":"%s","interval":%s,"port":"%s","applies":%s}\n' "$rstate" "$rint" "$rport" "$applies"
 			;;
 		rotate_on)
 			check_token "$token"

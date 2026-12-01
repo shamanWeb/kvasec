@@ -1,0 +1,223 @@
+#!/bin/sh
+#------------------------------------------------------------------------------
+#
+#	ПАКЕТ KVASEC
+#
+#------------------------------------------------------------------------------
+#
+#	Проверка и установка клиентского конфига OpenVPN (.ovpn) для туннеля kvas.
+#
+#	ovpn-apply <файл> [--check]
+#	  --check — только проверить и вывести итоговый конфиг (без установки; для тестов).
+#	Логин/пароль, если в конфиге auth-user-pass, — через окружение OVPN_USER/OVPN_PASS
+#	(не аргументами: те видны в ps).
+#	Итог — последней строкой stdout: «OK <ip туннеля>» или «ERR <причина>».
+#
+#	Файл может прийти из веб-панели, поэтому он проверяется:
+#	  * принимаются только известные директивы клиента (allowlist): запрет по списку
+#	    обходится («"up" …» — OpenVPN снимает кавычки и с имени; «setenv opt up …»);
+#	  * отклоняются ссылки на файлы роутера (ca /путь, auth-user-pass /путь — так можно
+#	    отправить на сервер чужой файл); сертификаты — только встроенными блоками <...>;
+#	  * вырезается то, что задаём сами: dev, лог, status, локальные маршруты.
+#	Туннель всегда поднимается как OVPN_DEV (kvas работает с любым opkgtunNN;
+#	opkgtun10.. занимает awg-manager — отсюда далёкий номер; 31 — предел индекса OpkgTun в NDM).
+#	Интерфейс регистрируется в прошивке (libs/opkgtun): иначе транзит из LAN в него режет NDM.
+#
+# ------------------------------------------------------------------------------
+
+OVPN_DIR=${OVPN_DIR:-/opt/etc/openvpn}
+OVPN_DEV=${OVPN_DEV:-opkgtun31}
+OVPN_INIT=${OVPN_INIT:-/opt/etc/init.d/S20openvpn}
+OVPN_LOG=/tmp/openvpn-kvas.log
+MAX_SIZE=65536
+WAIT_UP=30
+
+src="${1}"
+mode="${2}"
+
+fail() { echo "ERR $*"; exit 1; }
+
+[ -f "${src}" ] || fail "файл не найден"
+size=$(wc -c < "${src}" | tr -d ' ')
+[ "${size}" -gt 0 ] || fail "файл пустой"
+[ "${size}" -le "${MAX_SIZE}" ] || fail "файл больше 64 КБ — это не конфиг OpenVPN"
+case "${OVPN_USER}${OVPN_PASS}" in
+	*"
+"*|*"$(printf '\r')"*) fail "логин и пароль не должны содержать перевод строки" ;;
+esac
+
+# Фильтр: печатает итоговый конфиг, итог проверки — в файл статуса (st=).
+# Содержимое сертификатных блоков — данные, не директивы; <connection> — директивы.
+FILTER='
+BEGIN {
+	# Разрешённые директивы клиента (allowlist: запрет по списку обходится — OpenVPN снимает
+	# кавычки и с имени директивы, «setenv opt X» исполняет X как директиву).
+	split("client tls-client pull proto remote remote-random remote-random-hostname resolv-retry " \
+		"nobind bind port rport float connect-retry connect-retry-max connect-timeout " \
+		"server-poll-timeout explicit-exit-notify keepalive ping ping-restart ping-timer-rem inactive " \
+		"persist-key persist-tun persist-remote-ip persist-local-ip cipher ciphers data-ciphers " \
+		"data-ciphers-fallback ncp-ciphers ncp-disable auth auth-nocache auth-retry auth-token " \
+		"auth-token-user static-challenge tls-version-min tls-version-max tls-cipher tls-ciphersuites " \
+		"tls-groups tls-cert-profile tls-timeout tls-exit hand-window tran-window reneg-sec reneg-bytes " \
+		"reneg-pkts remote-cert-tls remote-cert-ku remote-cert-eku ns-cert-type verify-x509-name " \
+		"peer-fingerprint key-direction key-method comp-lzo compress allow-compression verb mute " \
+		"mute-replay-warnings replay-window no-replay tun-mtu tun-mtu-extra link-mtu mssfix fragment " \
+		"mtu-disc sndbuf rcvbuf fast-io txqueuelen topology tun-ipv6 ifconfig-nowarn pull-filter " \
+		"push-peer-info allow-pull-fqdn route-delay route-method route-metric route-noexec max-routes " \
+		"dhcp-option block-outside-dns ip-win32 register-dns disable-dco single-session opt-verify " \
+		"ignore-unknown-option http-proxy http-proxy-option http-proxy-retry socks-proxy socks-proxy-retry " \
+		"setenv setenv-safe ca cert key tls-auth tls-crypt tls-crypt-v2 pkcs12 extra-certs dh secret " \
+		"crl-verify", a, " ")
+	for (i in a) allow[a[i]] = 1
+	split("log log-append status writepid replay-persist daemon cd chroot syslog dev dev-type dev-node route route-ipv6 redirect-gateway redirect-private route-gateway route-nopull", b, " ")
+	for (i in b) strip[b[i]] = 1
+	split("ca cert key tls-auth tls-crypt tls-crypt-v2 pkcs12 extra-certs dh secret crl-verify", c, " ")
+	for (i in c) fileref[c[i]] = 1
+	split("ca cert key tls-auth tls-crypt tls-crypt-v2 pkcs12 extra-certs dh secret crl-verify auth-user-pass http-proxy-user-pass", d, " ")
+	for (i in d) datatag[d[i]] = 1
+	blk = ""; err = ""; hasclient = 0; tlsc = 0; pull = 0; remote = 0; authline = 0; authblock = 0
+}
+{
+	sub(/\r$/, "")
+	line = $0
+	t = line
+	sub(/^[ \t]+/, "", t)
+	sub(/[ \t]+$/, "", t)
+	if (blk != "") {
+		if (t == "</" blk ">") { blk = ""; print line; next }
+		if (blk != "connection") { print line; next }
+	}
+	if (t == "" || t ~ /^[#;]/) { print line; next }
+	if (t ~ /^<\/connection>$/) { print line; next }
+	if (t ~ /^<[A-Za-z0-9-]+>$/) {
+		tag = tolower(substr(t, 2, length(t) - 2))
+		if (tag == "connection") { blk = tag; print line; next }
+		if (tag in datatag) { blk = tag; if (tag == "auth-user-pass") authblock = 1; print line; next }
+		err = err " <" tag ">"; next
+	}
+	n = split(t, f, /[ \t]+/)
+	dir = f[1]
+	sub(/^--/, "", dir)
+	# имя — только [a-z0-9-]: кавычки и \-экранирование в имени OpenVPN снимает
+	if (dir !~ /^[a-z0-9-]+$/) { err = err " " substr(dir, 1, 40); next }
+	if (dir == "dev" && f[2] ~ /^tap/) { err = err " dev-tap"; next }
+	if (dir == "dev-type" && f[2] == "tap") { err = err " dev-tap"; next }
+	if (dir in strip) next
+	# setenv opt X — X исполняется как директива; FORWARD_COMPATIBLE — незнакомые без ошибки.
+	# Не нужны ни то, ни другое: строку выбрасываем (обычно это setenv opt block-outside-dns).
+	if ((dir == "setenv" || dir == "setenv-safe") && (tolower(f[2]) == "opt" || toupper(f[2]) == "FORWARD_COMPATIBLE")) next
+	if (dir == "auth-user-pass") {
+		if (n > 1 && f[2] != "[inline]") { err = err " auth-user-pass(файл)"; next }
+		authline = 1; next
+	}
+	if (!(dir in allow)) { err = err " " dir; next }
+	if ((dir in fileref) && n > 1 && f[2] != "[inline]") { err = err " " dir "(файл)"; next }
+	# третий аргумент прокси — файл с логином: ушёл бы на прокси из конфига
+	if (dir == "http-proxy" && n > 3 && f[4] != "auto" && f[4] != "auto-nct" && f[4] != "[inline]") { err = err " http-proxy(файл)"; next }
+	if (dir == "socks-proxy" && n > 3) { err = err " socks-proxy(файл)"; next }
+	# подробный лог (verb 5+) пишет каждый пакет — забьёт /tmp (RAM)
+	if (dir == "verb" && f[2] + 0 > 4) { print "verb 3"; next }
+	if (dir == "client") hasclient = 1
+	if (dir == "tls-client") tlsc = 1
+	if (dir == "pull") pull = 1
+	if (dir == "remote") remote++
+	print line
+}
+END {
+	if (blk != "") err = err " незакрытый-блок-<" blk ">"
+	if (err != "") { print "ERR недопустимые строки:" err > st; exit }
+	if (!hasclient && !(tlsc && pull)) { print "ERR это не клиентский конфиг (нет директивы client)" > st; exit }
+	if (!remote) { print "ERR в конфиге нет ни одного remote (адрес сервера)" > st; exit }
+	if (authline && !authblock) print "AUTH" > st
+	else print "OK" > st
+}'
+
+work=$(mktemp -d /tmp/kvas-ovpn-apply.XXXXXX) || fail "нет места во /tmp"
+trap 'rm -rf "${work}"' EXIT
+chmod 700 "${work}"
+awk -v st="${work}/status" "${FILTER}" "${src}" > "${work}/conf" || fail "не удалось разобрать файл"
+status=$(cat "${work}/status" 2>/dev/null)
+case "${status}" in
+	ERR*) fail "${status#ERR }" ;;
+	AUTH)
+		[ -n "${OVPN_USER}" ] && [ -n "${OVPN_PASS}" ] || fail "конфигу нужны логин и пароль"
+		need_auth=1 ;;
+	OK) need_auth=0 ;;
+	*) fail "не удалось проверить файл" ;;
+esac
+
+{
+	printf '\n# --- kvasec: добавлено при установке (ovpn-apply), не редактировать ---\n'
+	printf 'dev %s\ndev-type tun\nroute-nopull\nlog %s\n' "${OVPN_DEV}" "${OVPN_LOG}"
+	[ "${need_auth}" = 1 ] && printf 'auth-user-pass %s/auth.txt\n' "${OVPN_DIR}"
+} >> "${work}/conf"
+
+if [ "${mode}" = "--check" ]; then
+	cat "${work}/conf"
+	echo "OK check"
+	exit 0
+fi
+
+command -v openvpn >/dev/null 2>&1 || [ -x /opt/sbin/openvpn ] \
+	|| fail "OpenVPN не установлен: opkg install openvpn-openssl"
+[ -x "${OVPN_INIT}" ] || fail "нет ${OVPN_INIT} (пакет openvpn-openssl)"
+
+# без регистрации в NDM транзит из LAN в туннель режет прошивка (подробно — libs/opkgtun)
+# shellcheck source=opt/bin/libs/opkgtun
+. "${KVAS_LIBS:-/opt/apps/kvas/bin/libs}/opkgtun"
+opkgtun_ndm_register "${OVPN_DEV}" || fail "не удалось зарегистрировать ${OVPN_DEV} в прошивке (ndmc interface)"
+
+mkdir -p "${OVPN_DIR}" && chmod 700 "${OVPN_DIR}" || fail "не удалось создать ${OVPN_DIR}"
+had_prev=0
+if [ -f "${OVPN_DIR}/openvpn.conf" ]; then
+	had_prev=1
+	for f in openvpn.conf client.ovpn auth.txt; do
+		rm -f "${OVPN_DIR}/${f}.bak"
+		[ -f "${OVPN_DIR}/${f}" ] && cp -p "${OVPN_DIR}/${f}" "${OVPN_DIR}/${f}.bak"
+	done
+fi
+
+umask 077
+cp "${src}" "${OVPN_DIR}/client.ovpn"
+cp "${work}/conf" "${OVPN_DIR}/openvpn.conf"
+if [ "${need_auth}" = 1 ]; then
+	printf '%s\n%s\n' "${OVPN_USER}" "${OVPN_PASS}" > "${OVPN_DIR}/auth.txt"
+else
+	rm -f "${OVPN_DIR}/auth.txt"
+fi
+chmod 600 "${OVPN_DIR}/client.ovpn" "${OVPN_DIR}/openvpn.conf" 2>/dev/null
+
+tunnel_ip() { ip -4 addr show dev "${OVPN_DEV}" 2>/dev/null | awk '/inet / { sub(/\/.*/, "", $2); print $2; exit }'; }
+# Поднят = на dev есть адрес у НОВОГО процесса (не у старого, не успевшего выйти).
+# «Initialization Sequence Completed» в логе не ждём: директива mute её подавляет.
+wait_up() {
+	_i=0
+	while [ "${_i}" -lt "${WAIT_UP}" ]; do
+		_pid=$(pidof openvpn)
+		_ip=$(tunnel_ip)
+		if [ -n "${_ip}" ] && [ -n "${_pid}" ] && [ "${_pid}" != "${old_pid}" ]; then
+			echo "${_ip}"; return 0
+		fi
+		sleep 1
+		_i=$((_i + 1))
+	done
+	return 1
+}
+
+old_pid=$(pidof openvpn)
+"${OVPN_INIT}" restart </dev/null >/dev/null 2>&1
+sleep 2
+if ip=$(wait_up); then
+	echo "OK ${ip}"
+	exit 0
+fi
+
+why=$(grep -E 'AUTH_FAILED|TLS Error|Connection refused|Cannot resolve|Options error|ERROR' "${OVPN_LOG}" 2>/dev/null | grep -v 'PUSH-OPTIONS' | tail -1 | cut -c21-140)
+if [ "${had_prev}" = 1 ]; then
+	for f in openvpn.conf client.ovpn auth.txt; do
+		if [ -f "${OVPN_DIR}/${f}.bak" ]; then mv -f "${OVPN_DIR}/${f}.bak" "${OVPN_DIR}/${f}"; else rm -f "${OVPN_DIR}/${f}"; fi
+	done
+	"${OVPN_INIT}" restart </dev/null >/dev/null 2>&1
+	fail "туннель не поднялся за ${WAIT_UP} с — возвращён прежний конфиг.${why:+ Лог: ${why}}"
+fi
+fail "туннель не поднялся за ${WAIT_UP} с.${why:+ Лог: ${why}}"
