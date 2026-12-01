@@ -272,6 +272,30 @@ list_remove_entry() {
 	return 1
 }
 
+# IP, которые dnsmasq клал в набор для записей $1 (через пробел, без «*.») — по журналу
+# DNS (строки «ipset add KVAS_LIST <ip> <запись>»). Резолв при удалении даёт адреса только
+# самого домена, а поддомены *.x и CDN приходят со своими. IP, который добавлялся и для
+# записи, оставшейся в kvas.list, не выводится — он нужен ей.
+dns_log_ipset_ips() {
+	local log="${MONITOR_DNS_LOG:-/tmp/kvas-dns.log}"
+	[ -n "$1" ] && [ -f "$log" ] && [ -f "${KVAS_LIST_FILE}" ] || return 0
+	awk -v rm="$1" -v set="${IPSET_TABLE_NAME:-KVAS_LIST}" -v list="${KVAS_LIST_FILE}" '
+		BEGIN { n = split(rm, a, " "); for (i = 1; i <= n; i++) del[a[i]] = 1 }
+		FILENAME == list {
+			e = $1; sub(/#.*/, "", e); sub(/^\*/, "", e); sub(/^\./, "", e)
+			if (e != "") keep[e] = 1
+			next
+		}
+		{
+			for (i = 1; i + 4 <= NF; i++) if ($i == "ipset" && $(i+1) == "add" && $(i+2) == set) {
+				if ($(i+4) in del) hit[$(i+3)] = 1
+				else if ($(i+4) in keep) shared[$(i+3)] = 1
+				break
+			}
+		}
+		END { for (ip in hit) if (!(ip in shared)) print ip }' "${KVAS_LIST_FILE}" "$log"
+}
+
 
 is_dns_server_online(){
 #---------------------------------------------------------------------------------

@@ -72,6 +72,7 @@ h1 { color: #58a6ff; font-size: 18px; margin-bottom: 4px; }
 .host-item .host-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wc-badge { font-size: 10px; color: #e3b341; background: #e3b34118; border: 1px solid #e3b34144; border-radius: 3px; padding: 1px 5px; margin: 0 6px; flex-shrink: 0; cursor: default; font-family: monospace; }
 .wc-add-hint { font-size: 11px; color: #8b949e; margin-top: 4px; }
+.host-risk-warn { font-size: 12px; color: #e3b341; background: #2d2208; border: 1px solid #9e6a03; border-radius: 4px; padding: 8px 10px; margin: 8px 0 4px; line-height: 1.5; }
 
 /* Monitor legacy styles */
 .device-list { margin-bottom: 12px; display: grid; grid-template-columns: repeat(2,1fr); gap: 4px; }
@@ -202,6 +203,7 @@ h1 { color: #58a6ff; font-size: 18px; margin-bottom: 4px; }
         <button class="btn btn-sm" onclick="doBackup(this)" title="Сохранить копию настроек в /opt/kvas_backup_&lt;дата&gt;: список доменов, kvas.conf, конфиги dnsmasq, dnscrypt и AdGuard, пароль веб-панели.">Бэкап</button>
         <button class="btn btn-sm" onclick="doRestore(this)" title="Вернуть настройки из самого свежего бэкапа /opt/kvas_backup_*. Текущие файлы перезаписываются. Чтобы применить их, затем нажмите «Перезапуск KVASEC».">Восстановить</button>
         <button class="btn btn-sm primary" onclick="doKvasInit(this)" title="kvas init: пересоздать правила маршрутизации и таблицу туннеля, заново наполнить список IP. Туннель не переподключается. Помогает, если обход перестал работать целиком.">Перезапуск KVASEC</button>
+        <button class="btn btn-sm" onclick="doIpsetFlush(this)" title="Крайняя мера. kvas ipset flush: очистить набор IP KVAS_LIST и кэш DNS, заново внести IP/подсети из списка. Удаление домена уже само убирает его адреса; кнопка — если в туннель всё равно идёт лишнее. Пока устройства не переспросят DNS (минуты), сайты из списка идут мимо VPN.">Сбросить ipset</button>
       </div>
       <div id="sysMsg" class="msg"></div>
     </div>
@@ -228,6 +230,7 @@ h1 { color: #58a6ff; font-size: 18px; margin-bottom: 4px; }
   <div class="card">
     <h3>Список доменов</h3>
     <div id="hostList" class="host-list"><div class="status">Загрузка...</div></div>
+    <div id="hostRiskWarn" class="host-risk-warn" style="display:none;"></div>
     <div class="card-row" style="flex-wrap:wrap;gap:8px;">
       <input type="text" id="hostInput" placeholder="domain.ru или *.domain.ru" style="flex:1;min-width:200px;padding:6px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-family:monospace;font-size:12px;" onkeydown="if(event.key==='Enter')hostAdd()">
       <button class="btn btn-sm primary" onclick="hostAdd()">+ Добавить</button>
@@ -766,6 +769,7 @@ function loadHosts(quiet) {
   api('/cgi-bin/manage.sh?action=hosts', function(d){
     if (!quiet) hideProgress();
     if (!d.ok) { el.innerHTML = '<div class="status status-err">' + esc(d.error||'error') + '</div>'; return; }
+    showHostRisks(d.hosts || []);
     if (!d.hosts || !d.hosts.length) { el.innerHTML = '<div class="status" style="color:#8b949e;">Список пуст</div>'; return; }
     el.innerHTML = '';
     allHosts = d.hosts;
@@ -786,6 +790,55 @@ function loadHosts(quiet) {
 }
 
 var allHosts = [];
+
+// Адреса, по которым ОС и браузеры проверяют «есть ли интернет». Если запись списка их
+// покрывает, проверка идёт через туннель: упал туннель (kvas при этом режет трафик
+// к доменам списка) — устройства считают Wi-Fi сетью без интернета, Android уводит
+// приложения в мобильную сеть, и локальные ресурсы (NAS, принтер) пропадают.
+var CONNECTIVITY_CHECK_HOSTS = [
+  'connectivitycheck.gstatic.com', 'www.gstatic.com', 'www.google.com', 'clients3.google.com',
+  'connectivitycheck.android.com', 'captive.apple.com', 'www.apple.com',
+  'www.msftconnecttest.com', 'www.msftncsi.com', 'detectportal.firefox.com',
+  'connectivity-check.ubuntu.com', 'nmcheck.gnome.org', 'network-test.debian.org',
+  'connect.rom.miui.com', 'wifi.vivo.com.cn', 'connectivitycheck.platform.hicloud.com'
+];
+
+function showHostRisks(hosts) {
+  var box = document.getElementById('hostRiskWarn');
+  if (!box) return;
+  var hits = [];
+  hosts.forEach(function(h){
+    var e = String(h).toLowerCase().replace(/^\*\.?/, '');
+    if (!e) return;
+    // запись kvas.list покрывает сам домен и все поддомены (как ipset=/x/ в dnsmasq)
+    var covered = CONNECTIVITY_CHECK_HOSTS.filter(function(c){
+      return c === e || c.slice(-(e.length + 1)) === '.' + e;
+    });
+    if (covered.length) hits.push({entry: h, covered: covered});
+  });
+  if (!hits.length) { box.style.display = 'none'; box.textContent = ''; return; }
+  box.textContent = '';
+  var head = document.createElement('div');
+  head.style.fontWeight = '600';
+  head.textContent = '⚠ В списке есть адреса проверки интернета:';
+  box.appendChild(head);
+  hits.forEach(function(x){
+    var row = document.createElement('div');
+    var code = document.createElement('code');
+    code.textContent = x.entry;
+    row.appendChild(code);
+    row.appendChild(document.createTextNode(' — покрывает ' + x.covered.join(', ')));
+    box.appendChild(row);
+  });
+  var tail = document.createElement('div');
+  tail.style.marginTop = '4px';
+  tail.textContent = 'Телефоны и компьютеры проверяют по ним, есть ли в Wi-Fi интернет. '
+    + 'Если туннель упадёт или выключен, проверка не пройдёт: устройство решит, что Wi-Fi без интернета, '
+    + 'Android переключит приложения на мобильную сеть, и пропадёт доступ к локальным устройствам (NAS, принтер). '
+    + 'Если домен не заблокирован, лучше убрать его из списка.';
+  box.appendChild(tail);
+  box.style.display = '';
+}
 
 function filterHosts() {
   var query = document.getElementById('hostSearch').value.toLowerCase();
@@ -960,6 +1013,17 @@ function doKvasInit(btn) {
   apiBtn('/cgi-bin/manage.sh?action=kvas_init', btn, function(d){
     var el = document.getElementById('sysMsg');
     if (d.ok) { el.className = 'msg ok'; el.textContent = d.msg; loadSystemStatus(); }
+    else { el.className = 'msg err'; el.textContent = d.error || 'error'; }
+  });
+}
+
+function doIpsetFlush(btn) {
+  if (!confirm('Сбросить ipset KVAS_LIST и кэш DNS?\n\nПока устройства не переспросят DNS (обычно несколько минут), '
+    + 'сайты из списка будут идти напрямую, мимо VPN. Удаление домена из списка и так убирает его адреса — '
+    + 'сброс нужен, только если в туннель всё равно идёт лишнее.')) return;
+  apiBtn('/cgi-bin/manage.sh?action=ipset_flush', btn, function(d){
+    var el = document.getElementById('sysMsg');
+    if (d.ok) { el.className = 'msg ok'; el.textContent = d.msg; }
     else { el.className = 'msg err'; el.textContent = d.error || 'error'; }
   });
 }

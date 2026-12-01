@@ -601,8 +601,7 @@ main() {
 			out=$($KVAS_BIN del "$clean" 2>&1)
 			rc=$?
 			[ $rc -ne 0 ] && json_error "del failed: $out"
-			# Rebuild ipset and restart services
-			$KVAS_BIN init >/dev/null 2>&1
+			# kvas del сам чистит ipset и пересобирает правила dnsmasq; kvas init (~25 с) лишний
 			json_ok "removed $domain (ipset updated)"
 			;;
 		host_import)
@@ -664,6 +663,16 @@ main() {
 			rc=$?
 			[ $rc -ne 0 ] && json_error "init failed: $out"
 			json_ok "kvas init done"
+			;;
+		ipset_flush)
+			check_token "$token"
+			out=$($KVAS_BIN ipset flush 2>&1)
+			rc=$?
+			[ $rc -ne 0 ] && json_error "ipset flush failed: $out"
+			# без DNS-сервера у всей сети нет имён — не рапортуем успех вслепую
+			pidof dnsmasq >/dev/null || pidof AdGuardHome >/dev/null \
+				|| json_error "ipset очищен, но DNS-сервер не запустился"
+			json_ok "ipset очищен, кэш DNS сброшен"
 			;;
 		upgrade)
 			check_token "$token"
