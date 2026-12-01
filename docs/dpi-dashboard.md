@@ -101,9 +101,10 @@ grep -q 'dpi_history.sh' /opt/etc/crontab || \
 
 ```sh
 # читает rx_dropped/rx_packets → дельта от /tmp/kvas_dpi_prev
-# handshake: awg show $IFACE latest-handshakes → now - timestamp
-# отдаёт:
-{"ok":true,"up":true,"drops_total":N,"drops_per_min":N,"loss_pct":N,"handshake_age":N}
+# handshake: awg show $IFACE latest-handshakes → now - timestamp (только для AWG)
+# отдаёт (kind = awg|openvpn — тип туннеля INFACE_ENT; у OpenVPN хэндшейка нет, UI пишет «— (OpenVPN)»
+# и судит только по дропам):
+{"ok":true,"up":true,"kind":"awg","drops_total":N,"drops_per_min":N,"loss_pct":N,"handshake_age":N}
 # если туннель не поднят:
 {"ok":true,"up":false}
 ```

@@ -1,8 +1,9 @@
 # NOTES — карта проекта и аудит (для быстрой ориентации)
 
 > Рабочие заметки: как устроена маршрутизация, что безопасно/небезопасно трогать,
-> что уже изменено. Основной сценарий железа — см. `~/Dropbox/VPN/vpn-recovery-runbook.md`
-> (сервер AmneziaWG 3.1 + роутер Keenetic с kvas и не-NDM туннелем `opkgtun10`).
+> что уже изменено. Основной сценарий железа — см. `~/Dropbox/VPN/Router/vpn-recovery-runbook.md`
+> (сервер AmneziaWG 3.1 + роутер Keenetic с kvas и не-NDM туннелем `opkgtun10`; с 2026-12-01, пока
+> AWG-серверы заблокированы, — запасной OpenVPN `opkgtun31`, §0d).
 
 ## 0. КРИТИЧНО: полная цепочка «сайт из списка → тоннель» (диагностировано 2026-09-05)
 
@@ -17,7 +18,10 @@
    KVAS_LIST dst -j KVAS_MARK`). ⚠️ При `--force-reinstall`/upgrade старый пакет флашит
    iptables → KVAS_MARK пропадает, и установка сама её НЕ создаёт → routing мёртв до
    `kvas update`. **Фикс:** postinst в фоне запускает `kvas init` (если `INFACE_ENT` задан).
-4. **Правило + таблица:** `ip rule 99 fwmark 0xd1000 → table 1001` → `default dev opkgtun10`.
+4. **Правило + таблица:** `ip rule 99 fwmark 0xd1000 → table 1001` → `default dev opkgtunNN`.
+4a. **Туннель известен NDM** (`interface OpkgTunN`, `security-level public`). Иначе политика FORWARD
+   прошивки (DROP) режет транзит LAN → туннель: всё выше на месте, пакеты помечаются, а до туннеля не
+   доходят (§0d).
 
 ## 0a. IPv6-утечка → `ERR_NETWORK_CHANGED` (диагностировано 2026-09-07)
 
@@ -68,6 +72,30 @@ Telegram коннектится по **хардкод-IP дата-центров
 
 Проверка: TCP-connect к `149.154.167.51` через `--interface opkgtun10` проходит (0.1с), напрямую
 — timeout. (TLS/HTTP curl’ом не идёт — Telegram DC говорят по MTProto, не HTTPS; это норма.)
+(1.5.2: `main/ipset`, `host_add`, импорт при отказе `timeout 0` повторяют add без timeout; `kvas ipset
+flush` возвращает IP из списка сразу, до рестарта DNS — Telegram не уходит мимо туннеля.)
+
+## 0d. Запасной туннель OpenVPN и регистрация в NDM (2026-12-01)
+
+AWG-серверы (AlexHost) заблокированы ТСПУ по IP — роутер переведён на OpenVPN-профиль из Entware.
+- **Установка:** `opkg install openvpn-openssl`, затем `.ovpn` через WebUI («Управление» → «VPN-туннель»)
+  или `kvas vpn ovpn <файл>` → `main/ovpn-apply`: проверка, `client.ovpn` + `openvpn.conf`
+  в `/opt/etc/openvpn`, `S20openvpn restart`, ждёт IP на `opkgtun31` у нового процесса, иначе откат.
+  Дописывает `dev opkgtun31`, `route-nopull` (иначе сервер увёл бы весь трафик роутера), лог в `/tmp`.
+- **Проверка файла — allowlist директив.** Запрет по списку обходится (проверено на OpenVPN 2.7):
+  кавычки снимаются и с имени (`"up" /bin/sh`), `setenv opt X` исполняет X, третий аргумент
+  `http-proxy` — файл логина (уходит на прокси). Сертификаты — только inline.
+- **NDM-регистрация обязательна.** Без неё: `ip route get … mark 0xd1000` → туннель, `KVAS_MARK`
+  «MARK set» растёт, но tx туннеля 0 и в conntrack нет ни одной записи `mark=856064` (=0xd1000) —
+  пакеты дропает FORWARD. С роутера (`curl --interface`) всё работает, поэтому такая «проверка» ничего
+  не доказывает. Лечение: `ndmc -c "interface OpkgTun31"`, `… security-level public` (без `ip global`!),
+  `system configuration save`; kvas делает это сам (`libs/opkgtun`, при `vpn use` и `ovpn-apply`).
+  Индекс `OpkgTun` ≤ 31 (90 — «index is too large»). `ndmc` при ошибке возвращает ≠0 (123).
+- **Диагностика «у устройств не идёт»** (за 10 с, без tcpdump — его на роутере нет):
+  счётчик `iptables -t mangle -L KVAS_MARK -v -n -x` строки «MARK set» vs
+  `/sys/class/net/opkgtunNN/statistics/tx_packets`; `conntrack -L | grep -o 'mark=[0-9]*' | sort | uniq -c`.
+- Если в `.ovpn` есть `mute`, строку «Initialization Sequence Completed» он глушит — подъём проверять по IP на интерфейсе у нового процесса, не по логу.
+- Переключение туннеля ~35 с (внутри `kvas init`); ротация порта и хэндшейк — только для AWG.
 5. **DNS-кэш КЛИЕНТА.** Если клиент резолвил домен ДО добавления — у него старый IP, которого
    нет в ipset → идёт мимо тоннеля. На клиенте: `resolvectl flush-caches` / `ipconfig /flushdns`.
 6. **DoH/DoT-обход.** Браузеры (Chrome/Firefox) по умолчанию шлют DNS через свой DoH-сервер
@@ -80,14 +108,15 @@ Telegram коннектится по **хардкод-IP дата-центров
 
 **Регистрация NDM-хуков:** NDM вызывает только хуки из `/opt/etc/ndm/` (НЕ из `/opt/apps/kvas/etc/ndm/`).
 build.sh кладёт туда `100-dns-local` + `100-vpn-mark` (иначе KVAS_MARK слетала на сбросах NDM и не
-восстанавливалась). `kvas test` для opkgtun* использует прямую проверку туннеля (`awg_tunnel_check`),
-а не NDM RCI — не даёт ложного «ОСТАНОВЛЕНО».
+восстанавливалась). `kvas test` для opkgtun* использует прямую проверку туннеля (`opkgtun_check`:
+AWG — хэндшейк, OpenVPN — процесс), а не NDM RCI — не даёт ложного «ОСТАНОВЛЕНО».
 
 ## 1. Как устроена маршрутизация (то, что «идёт в тоннель»)
 
 - **Метка / таблица:** `MARK_NUM=0xd1000` → `ROUTE_TABLE_ID=1001`, правило `ip rule fwmark 0xd1000 lookup 1001`
   с `RULE_PRIORITY=99` (должно стоять ВЫШЕ system rule 104 `from all lookup 4098`, иначе трафик
-  KVAS_LIST перехватывается раньше и уходит в WAN). Схемы `0xffffaaa`/`4096` в коде НЕТ — вестигиально.
+  KVAS_LIST перехватывается раньше и уходит в WAN). Схемы `0xffffaaa`/`4096` в коде kvas НЕТ — правило
+  `100: fwmark 0xffffaaa lookup 4096` системное; сторож всё же держит default и в 4096 (известное, спор с NDM).
   Файл: `opt/etc/ndm/ndm:22-24`.
 - **Списки:**
   - `opt/etc/kvas.list` (на роутере `/opt/etc/kvas.list`) — список доменов/IP («белый список»).
@@ -102,9 +131,11 @@ build.sh кладёт туда `100-dns-local` + `100-vpn-mark` (иначе KVAS
   NDM-хуки НЕ срабатывают → таблицу 1001/правило/KVAS_MARK kvas сам не держит после
   переподключения туннеля и сбросов NDM-firewall. Решает watcher-демон
   **`opt/etc/init.d/S99kvas-awg-route`** (теперь В ПАКЕТЕ, ставится и стартует из postinst).
-  Каждые **10с** держит: (1) `default via <ip> dev opkgtunNN` в table 1001/4096; (2) `ip rule
-  fwmark 0xd1000 -> table 1001` (prio 99); (3) цепочку KVAS_MARK — при пропаже пересоздаёт
-  через `100-vpn-mark`. Для не-opkgtun интерфейсов сразу выходит. Лог: `/opt/tmp/kvas-awg-route.log`.
+  Каждые **10с** держит: (1) `default via <ip> dev opkgtunNN` в table 1001/4096 (+ fail-closed
+  `unreachable default metric 4000`); (2) `ip rule fwmark 0xd1000 -> table 1001` (prio 99); (3) цепочку
+  KVAS_MARK — при пропаже пересоздаёт через `100-vpn-mark`. `INFACE_ENT` перечитывает на каждом проходе
+  (AWG или OpenVPN — без разницы). Для не-opkgtun интерфейсов сразу выходит.
+  Лог/PID/лок — в RAM: `/tmp/kvas-awg-route.{log,pid,lock}`.
   (Исторически был ручным артефактом runbook §7.1 — теперь заведён в репо.)
 - **Диагностика (2026-09-15):** основная причина периодических сбросов `table 1001` — awg-manager
   `pingCheck` с `target=8.8.8.8` и `failThreshold=3` перезапускал туннель при ложных ping-failure
@@ -158,14 +189,16 @@ build.sh кладёт туда `100-dns-local` + `100-vpn-mark` (иначе KVAS
 
 Веб-морда на socat+CGI (`opt/bin/monitor/`: `httpd.sh`, `www/index.html`, `www/cgi-bin/{manage,data}.sh`).
 Токен-авторизация (пароль в `/opt/kvas_web_pass`, сброс — `rm` этого файла). Вкладки:
-Дашборд (по умолчанию), Управление, Маршрутизация, Устройства, Родительский контроль, Реклама,
-Мониторинг обхода, Мониторинг трафика.
+Дашборд (по умолчанию), Управление (в т.ч. карточка «VPN-туннель»: переключатель и загрузка `.ovpn`;
+кнопка «Сбросить ipset»), Устройства, Родительский контроль, Реклама, Мониторинг обхода, Мониторинг
+трафика. («Маршрутизация» удалена 2026-11-21.)
 
 - **DPI-дашборд (2026-09-29):** вкладка «Дашборд» — 24ч-графики DPI-интерференции РКН/ТСПУ.
   Метрика — RX drops на **роутерной** стороне туннеля (`opkgtunNN`), т.к. на `awg0` сервера
   дропы = 0 (DPI портит пакеты на пути к клиенту, видно только на приёме роутера).
   - Сборщик `opt/bin/monitor/dpi_history.sh` по cron раз в минуту → кольцевой буфер
-    `/opt/tmp/dpi-history.jsonl` (1440 точек = 24ч), точка `{t,rate,loss}`.
+    `/tmp/dpi-history.jsonl` (RAM, 1440 точек = 24ч), точка `{t,rate,loss}`.
+  - Для OpenVPN-туннеля (`tunnel_dpi.kind=openvpn`) хэндшейк не оценивается — только дропы.
   - Backend `manage.sh`: `tunnel_dpi` (текущие: drops/мин, % битых, handshake age),
     `dpi_history` (массив точек). Cron регистрируется в postinst идемпотентно.
   - Светофор 🟢/🟡/🔴: `0` → чисто; `≤10/мин и <2%` → лёгкая; иначе → активная блокировка/троттлинг.
