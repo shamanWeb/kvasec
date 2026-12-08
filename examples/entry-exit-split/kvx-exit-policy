@@ -1,0 +1,30 @@
+#!/bin/sh
+# Сервер ВХОДА: /usr/local/sbin/kvx-exit-policy (chmod 755). Идемпотентен.
+#
+# Исходящий трафик клиентов VPN — это новые соединения контейнеров Docker (AmneziaWG, xray: 172.16.0.0/12).
+# Они метятся 0x200 и маршрутизируются ТОЛЬКО через таблицу 200 → тоннель wgx на сервер выхода.
+# Fail-closed: в таблице 200 стоит unreachable default — нет тоннеля = нет интернета у клиентов,
+# но с адреса входа их трафик не выходит никогда.
+#
+# Входящие подключения клиентов (DNAT на порт VPN) не метятся, а метка восстанавливается только
+# в прямом направлении (--ctdir ORIGINAL): иначе ответы клиентам ушли бы в тоннель, а не обратно.
+#
+# WAN_IF — внешний интерфейс сервера входа.
+set -e
+WAN_IF=${WAN_IF:-eth0}
+CLIENT_NET=${CLIENT_NET:-172.16.0.0/12}
+
+ip rule show | grep -q 'fwmark 0x200/0x200 lookup 200' \
+	|| ip rule add fwmark 0x200/0x200 lookup 200 priority 100
+ip route replace unreachable default metric 4000 table 200
+
+iptables -t mangle -N KVX_EXIT 2>/dev/null || true
+iptables -t mangle -F KVX_EXIT
+iptables -t mangle -A KVX_EXIT -m conntrack --ctdir ORIGINAL \
+	-j CONNMARK --restore-mark --nfmask 0x200 --ctmask 0x200
+iptables -t mangle -A KVX_EXIT ! -i "$WAN_IF" -s "$CLIENT_NET" ! -d "$CLIENT_NET" \
+	-m conntrack --ctstate NEW -m conntrack ! --ctstate DNAT -j MARK --set-xmark 0x200/0x200
+iptables -t mangle -A KVX_EXIT -m mark --mark 0x200/0x200 \
+	-j CONNMARK --save-mark --nfmask 0x200 --ctmask 0x200
+iptables -t mangle -C PREROUTING -j KVX_EXIT 2>/dev/null \
+	|| iptables -t mangle -I PREROUTING 1 -j KVX_EXIT

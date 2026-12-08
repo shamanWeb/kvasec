@@ -1,0 +1,18 @@
+# Сервер ВХОДА: /etc/systemd/system/kvx-exit-policy.service
+# Правила fail-closed должны стоять ДО Docker и wg-quick — иначе после перезагрузки есть окно,
+# когда клиенты выходят в интернет с адреса входа.
+# systemctl daemon-reload && systemctl enable --now kvx-exit-policy
+[Unit]
+Description=VPN clients exit only via wgx (fail-closed)
+Before=docker.service wg-quick@wgx.service
+After=network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Environment=WAN_IF=eth0
+ExecStart=/usr/local/sbin/kvx-exit-policy
+
+[Install]
+WantedBy=multi-user.target
