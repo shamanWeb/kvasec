@@ -1,0 +1,2346 @@
+# Российские сервисы — «шпионы» для списка обхода.
+# Если запись kvas.list их покрывает, запросы к ним идут через VPN: сервис видит адрес VPN-сервера и может
+# сохранить и передать его — сервер «засвечивается» и попадает под блокировку. С апреля 2026 крупные российские
+# сервисы обязаны выявлять VPN (все 30 популярных приложений это делают — исследование RKS Global). Зарубежные
+# сервисы адрес тоже видят, но в РФ его не передают — их здесь нет. Хостинги и конструкторы сайтов (uCoz, Tilda,
+# Bitrix, Beget, Timeweb, Selectel, REG.RU…) и доменные зоны (.ru/.su/.рф) не включены: на них живут и
+# заблокированные сайты, которые законно держат в списке обхода.
+# kvas предупреждает о таких записях (kvas add, веб-панель → «Список доменов»), но не удаляет их.
+# Источник основной части: v2fly/domain-list-community, data/category-ru и её include (MIT License,
+# https://github.com/v2fly/domain-list-community); дополнено вручную (сервисы из исследования RKS Global,
+# российские сервисы определения IP).
+# Формат: домен<TAB>метка. Домен покрывает и поддомены.
+1917live.red	российское СМИ
+1l-hit.mail.ru	VK / Mail.ru
+1l-hit.vkplay.ru	VK / Mail.ru
+1prime.ru	российское СМИ
+21-school.ru	Сбер
+24h.tv	развлечения/видео
+2gis.ae	Сбер
+2gis.am	Сбер
+2gis.az	Сбер
+2gis.by	Сбер
+2gis.com	Сбер
+2gis.com.cy	Сбер
+2gis.cz	Сбер
+2gis.ge	Сбер
+2gis.kg	Сбер
+2gis.kz	Сбер
+2gis.ru	Сбер
+2gis.tech	Сбер
+2gis.tj	Сбер
+2gis.uz	Сбер
+2ip.io	сервис определения IP
+2ip.me	сервис определения IP
+2ip.ru	сервис определения IP
+2w.ru	банк
+3dnews.ru	IT-СМИ
+3ebra.net	российский сервис
+49gov.ru	госсервис
+4c.ru	банк
+4epenaxa.com	банк
+5ka.ru	ритейл
+5post.market	ритейл
+72.ru	российское СМИ
+a.mts.ru	МТС
+abonementx5.ru	ритейл
+abr.ru	банк
+absolutbank.ru	банк
+accesspoint.uz	Сбер
+acmvid.com	ритейл
+activate.activation-v2.kaspersky.com	Касперский
+activation-v2.geo.kaspersky.com	Касперский
+activation-v2.kaspersky.com	Касперский
+actualidad-rt.com	российское СМИ
+ad-cdek.ru	СДЭК
+ad.mail.ru	VK / Mail.ru
+ad.ozone.ru	магазин/маркетплейс
+ad4.mail.ru	VK / Mail.ru
+adblogger.vk.com	VK / Mail.ru
+adblogger.vk.ru	VK / Mail.ru
+adfox.ru	Яндекс
+adfox.yandex.ru	Яндекс
+adfstat.yandex.ru	Яндекс
+adm-achinsk.ru	госсервис
+adm-nao.ru	госсервис
+adm-yeisk.ru	госсервис
+adm44.ru	госсервис
+admbal.ru	госсервис
+admbrk.ru	госсервис
+admetrica.ru	Яндекс
+admgor.nnov.ru	госсервис
+admhmao.ru	госсервис
+admin-smolensk.ru	госсервис
+admirk.ru	госсервис
+admkamyshin.info	госсервис
+admkrsk.ru	госсервис
+admlip.ru	госсервис
+admnoyabrsk.ru	госсервис
+admnvrsk.ru	госсервис
+admoblkaluga.ru	госсервис
+admobninsk.ru	госсервис
+admomsk.ru	госсервис
+admsurgut.ru	госсервис
+admtroitsk.ru	госсервис
+admtuapse.ru	госсервис
+admtyumen.ru	госсервис
+admugansk.ru	госсервис
+admvol.ru	госсервис
+adriver.ru	российский сервис
+ads-gate.wildberries.ru	магазин/маркетплейс
+ads-integration.rustore.ru	VK / Mail.ru
+ads-media.wildberries.ru	магазин/маркетплейс
+ads.dahlmessenger.com	VK / Mail.ru
+ads.icq.com	VK / Mail.ru
+ads.rustore.ru	VK / Mail.ru
+ads.sber.ru	Сбер
+ads.viqeo.tv	VK / Mail.ru
+ads.vk.com	VK / Mail.ru
+ads.vk.ru	VK / Mail.ru
+ads.wildberries.ru	магазин/маркетплейс
+ads.x5.ru	ритейл
+ads.x5media.ru	ритейл
+ads.yandex	Яндекс
+ads.yandex.com	Яндекс
+ads.yandex.ru	Яндекс
+ads.yango.com	Яндекс
+adsadvisor.io	VK / Mail.ru
+adsapp.dahlmessenger.com	VK / Mail.ru
+adsapp.stage.telega.info	VK / Mail.ru
+adsapp.telega.info	VK / Mail.ru
+adsdk.yandex.ru	Яндекс
+adv.ozon.ru	магазин/маркетплейс
+adv.rustore.ru	VK / Mail.ru
+adv.vk.com	VK / Mail.ru
+adv.vk.ru	VK / Mail.ru
+adv.yandex.com	Яндекс
+adv.yandex.ru	Яндекс
+advert-api-sandbox.wb.ru	магазин/маркетплейс
+advert-api-sandbox.wildberries.ru	магазин/маркетплейс
+advert-api.wb.ru	магазин/маркетплейс
+advert-api.wildberries.ru	магазин/маркетплейс
+advert-media-api.wb.ru	магазин/маркетплейс
+advert-media-api.wildberries.ru	магазин/маркетплейс
+advk.vk.ru	VK / Mail.ru
+adygeya.ru	госсервис
+adygheya.ru	госсервис
+adygtelecom.com	российский сервис
+afisha.ru	Сбер
+agency-adv.ozon.ru	магазин/маркетплейс
+agroros.ru	банк
+ahilesva.info	российское СМИ
+ai-bank.ru	банк
+aiesa.ru	российский ИИ-сервис
+akbars.ru	банк
+akcept.ru	банк
+akibank.ru	банк
+ako.ru	госсервис
+akzs.ru	госсервис
+albank.ru	банк
+alefbank.com	банк
+alfa.me	банк
+alfabank.ru	банк (Альфа)
+alfabank.st	банк
+alfadirect.ru	банк
+algoritmika.org	VK / Mail.ru
+alice.yandex.net	российский ИИ-сервис
+alice.yandex.ru	российский ИИ-сервис
+alicepro.yandex.ru	российский ИИ-сервис
+alt-ad.mail.ru	VK / Mail.ru
+alt-r.my.com	VK / Mail.ru
+altai-republic.ru	госсервис
+altai.ru	госсервис
+altaiobr04.ru	образование
+altairegion22.ru	госсервис
+amc.yandex.ru	Яндекс
+amediateka.ru	развлечения/видео
+amic.ru	российское СМИ
+amt-insurance.com	российский сервис
+amur.ru	госсервис
+amurobl.ru	госсервис
+an.mail.ru	VK / Mail.ru
+an.yandex.ru	Яндекс
+analytics-adv.ozon.ru	магазин/маркетплейс
+analytics-stage.wildberries.ru	магазин/маркетплейс
+analytics.mobile.yandex.net	Яндекс
+analytics.vk.com	VK / Mail.ru
+analytics.vk.ru	VK / Mail.ru
+analytics.wildberries.ru	магазин/маркетплейс
+anapa-official.ru	госсервис
+ankb.ru	банк
+antiphishing.nl	кибербезопасность
+antiphishing.ru	кибербезопасность
+anzhero.ru	госсервис
+aodahl.com	VK / Mail.ru
+aosd.ru	госсервис
+api-eu.carrotquest.app	маркетинговая аналитика
+api-eu.carrotquest.io	маркетинговая аналитика
+api-js.mindbox.ru	маркетинговая аналитика
+api-ru.carrotquest.app	маркетинговая аналитика
+api-ru.carrotquest.io	маркетинговая аналитика
+api-ru.mindbox.cloud	маркетинговая аналитика
+api-secure.carrotquest.app	маркетинговая аналитика
+api-secure.carrottrack.app	маркетинговая аналитика
+api-staging.mindbox.ru	маркетинговая аналитика
+api.carrotquest.app	маркетинговая аналитика
+api.carrotquest.io	маркетинговая аналитика
+api.carrottrack.app	маркетинговая аналитика
+api.dashly.app	маркетинговая аналитика
+api.dashlytrack.app	маркетинговая аналитика
+api.mindbox.cloud	маркетинговая аналитика
+api.mindbox.ru	маркетинговая аналитика
+apiauto.ru	магазин/маркетплейс
+apiok.ru	VK / Mail.ru
+apkbank.ru	банк
+appmetrica.yandex.com	Яндекс
+appmetrica.yandex.net	Яндекс
+appmetrica.yandex.ru	Яндекс
+appmetrica.yango.com	Яндекс
+appsmail.ru	VK / Mail.ru
+apptracer.ru	VK / Mail.ru
+apptrackpets.com	российский сервис
+apteka-april.ru	медицина
+apteka.ru	медицина
+aptekiplus.ru	медицина
+arabicrt.ru	российское СМИ
+arbitr.ru	госсервис
+arctic.ru	российское СМИ
+arenda.yandex.ru	путешествия/транспорт
+aresbank.ru	банк
+arkhangelsk.ru	госсервис
+armawir.ru	госсервис
+armgs.team	VK / Mail.ru
+artel.watch	российское СМИ
+arteldoc.com	российское СМИ
+arteldoc.tv	российское СМИ
+asi.ru	госсервис
+asia-pay.ru	банк
+asiangooglenetwork.com	российское СМИ
+astrakhan.ru	госсервис
+astrgorod.ru	госсервис
+astrobl.ru	госсервис
+astroblduma.ru	госсервис
+atb.su	банк
+atmr.ru	госсервис
+atomyze.ru	банк
+atomyze.tech	банк
+attachmail.ru	VK / Mail.ru
+attachmy.com	VK / Mail.ru
+auchan.ru	ритейл
+audiohead.ru	ритейл
+auto.ru	магазин/маркетплейс
+autofinancebank.ru	банк
+autokreditbank.ru	банк
+autoru.me	магазин/маркетплейс
+av.ru	ритейл
+avangard.ru	банк
+aversbank.ru	банк
+aviasales.com	путешествия/транспорт
+aviasales.ru	путешествия/транспорт
+avito.com	магазин/маркетплейс
+avito.ru	Авито
+avito.st	Авито
+avito.tech	магазин/маркетплейс
+avo.ru	госсервис
+avs.io	путешествия/транспорт
+avto.ru	магазин/маркетплейс
+avtovokzaly.ru	путешествия/транспорт
+azbukainterneta.ru	Ростелеком
+azbyka.ru	российское СМИ
+b17.ru	медицина
+b2.mail.ru	VK / Mail.ru
+b2c-digest.ru	Т2
+b37mrtl.ru	российское СМИ
+babki.ru	банк
+baikal-ttk.ru	ТТК
+baltnews.com	российское СМИ
+baltnews.lt	российское СМИ
+bananacall.ru	маркетинговая аналитика
+bancaintesa.ru	банк
+bank-arzamas.ru	банк
+bank-credit-suisse-moscow.ru	банк
+bank-hlynov.ru	банк
+bank.yandex.ru	банк
+bank131.com	банк
+bank131.ru	банк
+bankermak.ru	банк
+banki.ru	российский сервис
+bankline.ru	банк
+bankofkazan.ru	банк
+bankperm.ru	банк
+bankstavr.ru	банк
+bankvl.ru	банк
+baranky.com	российское СМИ
+bargipsy.com	VK / Mail.ru
+barnaul.org	госсервис
+bashkiria.ru	госсервис
+bashkortostan.ru	госсервис
+bbr.ru	банк
+bcs-bank.ru	банк
+bcs.ru	банк
+beeline.ru	российский сервис
+beeline.tv	развлечения/видео
+beesbfl.ru	маркетинговая аналитика
+beescrm.ru	маркетинговая аналитика
+beginners-adv.ozon.ru	магазин/маркетплейс
+belgorod.ru	госсервис
+belovo42.ru	госсервис
+belregion.ru	госсервис
+berizaryad.ru	Яндекс
+beru.ru	Яндекс
+best2pay.net	банк
+betboom.ru	букмекер
+bfa.ru	банк
+bga32.ru	госсервис
+bilet.nspk.ru	путешествия/транспорт
+bimsaas.ru	маркетинговая аналитика
+bir.ru	госсервис
+biysk22.ru	госсервис
+bizmrg.com	VK / Mail.ru
+bk.ru	VK / Mail.ru
+bk6bba-resources.com	букмекер
+bk6bba-resources.ru	букмекер
+blablacar.ru	путешествия/транспорт
+blanc.ru	банк
+bm-bank.ru	банк
+bmwbank.ru	банк
+boc.ru	банк
+book-catalog.ru	российское СМИ
+book1917.live	российское СМИ
+booking-tec.ru	банк
+bookmate.ru	Яндекс
+boom.ru	VK / Mail.ru
+boosty.to	VK / Mail.ru
+botmechanic.io	маркетинговая аналитика
+bps-sberbank.by	Сбер
+bristol.ru	ритейл
+broker.ru	банк
+bryansk.ru	госсервис
+bryanskobl.ru	госсервис
+bs.mail.ru	VK / Mail.ru
+bs.yandex.ru	Яндекс
+bspb.ru	банк
+buryatia.ru	госсервис
+bystrobank.ru	банк
+cabconnect.org	Яндекс
+callbackkiller.com	маркетинговая аналитика
+cap.ru	госсервис
+capitalt.ru	банк
+cardsmobile.ru	банк
+carrot-mail.io	маркетинговая аналитика
+carrotquest-mail.io	маркетинговая аналитика
+carrotquest.app	маркетинговая аналитика
+carrotquest.io	маркетинговая аналитика
+carrottrack.app	маркетинговая аналитика
+cbg.ru	госсервис
+cbkiller.com	маркетинговая аналитика
+cbr.ru	госсервис
+cdek.ru	СДЭК
+cdek.shopping	СДЭК
+cdn-tinkoff.ru	банк (Т-Банк)
+cdn-vk.net	VK / Mail.ru
+cdn-vk.ru	VK / Mail.ru
+cdnmail.ru	VK / Mail.ru
+cdnvideo.ru	развлечения/видео
+cdnvideohub.com	развлечения/видео
+centraluniversity.ru	банк
+centrinvest.ru	банк
+ceosummit.ru	маркетинговая аналитика
+cert-gib.com	кибербезопасность
+cert-gib.ru	кибербезопасность
+chat2desk.com	российский сервис
+chel.ru	госсервис
+chelindbank.ru	банк
+chelinvest.ru	банк
+chelyabinsk-sgo-edu-74.ru	образование
+chelyabinsk.ru	госсервис
+cherkessk09.ru	госсервис
+chita.ru	госсервис
+chizhik.club	ритейл
+chukotka.ru	госсервис
+chuvashia.ru	госсервис
+cian.ru	магазин/маркетплейс
+cian.site	магазин/маркетплейс
+ciangroup.ru	магазин/маркетплейс
+cibank.ru	банк
+ciciq.net	VK / Mail.ru
+cifra-bank.ru	банк
+cikrf.ru	госсервис
+citilink.ru	ритейл
+city-yaroslavl.ru	госсервис
+citydrive.ru	Сбер
+clck.ru	Яндекс
+clck.yandex.com	Яндекс
+clck.yandex.net	Яндекс
+clck.yandex.ru	Яндекс
+clck.yango.com	Яндекс
+click.rustore.ru	VK / Mail.ru
+clickstream.sberbank.ru	Сбер
+cloud.ru	Сбер
+cloudru.cn	Сбер
+clstorage.net	Яндекс
+clubx5.ru	ритейл
+cm.expert	магазин/маркетплейс
+cmrbank.ru	банк
+cnconf.ru	IT-СМИ
+cnews.ru	IT-СМИ
+cnewsforum.ru	IT-СМИ
+cnt.ru	российский сервис
+coalmetbank.ru	банк
+code-class.ru	VK / Mail.ru
+codeseason.by	банк
+commerzbank.ru	банк
+coolera.ru	ритейл
+copymonkey.app	российский ИИ-сервис
+corp.express	российский сервис
+counter.yandex.ru	Яндекс
+cplsb.ru	Сбер
+crazedns.ru	Netcraze (Keenetic)
+credistory.ru	российский сервис
+credit-zenit.ru	банк
+crediteurope.ru	банк
+creditural.ru	банк
+crimea.ru	госсервис
+crl.kaspersky.com	Касперский
+cu.ru	банк
+cups.online	VK / Mail.ru
+custody.ru	банк
+customs.ru	госсервис
+cxhub.ru	VK / Mail.ru
+cybercrimecon.com	кибербезопасность
+cybersport.ru	VK / Mail.ru
+dagestan.ru	госсервис
+dagminobr.ru	госсервис
+dahl.su	VK / Mail.ru
+dahlmessenger.com	VK / Mail.ru
+dashly.app	маркетинговая аналитика
+dashly.help	маркетинговая аналитика
+dashly.io	маркетинговая аналитика
+dashly.me	маркетинговая аналитика
+dashlytrack.app	маркетинговая аналитика
+data-tscbank.ru	банк
+databank.ru	банк
+datacloudmy.com	VK / Mail.ru
+dbmoscow.ru	банк
+dbo-dengi.online	МТС
+dc1-cert.ksn.kaspersky-labs.com	Касперский
+dc1-file.ksn.kaspersky-labs.com	Касперский
+dc1-pp.ksn.kaspersky-labs.com	Касперский
+dc1-st.ksn.kaspersky-labs.com	Касперский
+dc1.ksn.kaspersky-labs.com	Касперский
+dcapital.ru	банк
+de-rt.com	российское СМИ
+de-rt.org	российское СМИ
+de-rtnews.com	российское СМИ
+de-rtnews.net	российское СМИ
+delivery-club.ru	Яндекс
+deltacredit.ru	банк
+depository.ru	банк
+derbent.ru	госсервис
+dert.online	российское СМИ
+dert.site	российское СМИ
+dert.tech	российское СМИ
+derzhava.ru	банк
+detmir.ru	ритейл
+deutsche-bank.ru	банк
+deutschebank.ru	банк
+dev-my.com	VK / Mail.ru
+dev-my.games	VK / Mail.ru
+devmachine.ai	российский ИИ-сервис
+dialogx5.ru	ритейл
+digital-wb.ru	магазин/маркетплейс
+digitalwb.ru	магазин/маркетплейс
+dixy.ru	ритейл
+dmir.ru	магазин/маркетплейс
+dnl-00.geo.kaspersky.com	Касперский
+dnl-01.geo.kaspersky.com	Касперский
+dnl-02.geo.kaspersky.com	Касперский
+dnl-03.geo.kaspersky.com	Касперский
+dnl-04.geo.kaspersky.com	Касперский
+dnl-05.geo.kaspersky.com	Касперский
+dnl-06.geo.kaspersky.com	Касперский
+dnl-07.geo.kaspersky.com	Касперский
+dnl-08.geo.kaspersky.com	Касперский
+dnl-09.geo.kaspersky.com	Касперский
+dnl-10.geo.kaspersky.com	Касперский
+dnl-11.geo.kaspersky.com	Касперский
+dnl-12.geo.kaspersky.com	Касперский
+dnl-13.geo.kaspersky.com	Касперский
+dnl-14.geo.kaspersky.com	Касперский
+dnl-15.geo.kaspersky.com	Касперский
+dnl-16.geo.kaspersky.com	Касперский
+dnl-17.geo.kaspersky.com	Касперский
+dnl-18.geo.kaspersky.com	Касперский
+dnl-19.geo.kaspersky.com	Касперский
+dns-com.ru	ритейл
+dns-shop.ru	ритейл
+doctorhead.ru	ритейл
+dodois.com	ритейл
+dodois.io	ритейл
+dodopizza.com	ритейл
+dodopizza.ru	ритейл
+dodostatic.net	ритейл
+dolyame.ru	банк
+dom.ru	российский сервис
+domrfbank.ru	банк
+donationalerts.com	VK / Mail.ru
+donland.ru	госсервис
+dosaaf.ru	госсервис
+dostaevsky.ru	ритейл
+driveawaytaxi.org	Яндекс
+drobbox.pro	российское СМИ
+drom.ru	магазин/маркетплейс
+drweb-av.de	Dr.Web
+drweb-av.es	Dr.Web
+drweb-av.it	Dr.Web
+drweb-av.pl	Dr.Web
+drweb.by	Dr.Web
+drweb.cn	Dr.Web
+drweb.co.jp	Dr.Web
+drweb.com	Dr.Web
+drweb.fr	Dr.Web
+drweb.kz	Dr.Web
+drweb.ru	Dr.Web
+drweb.uz	Dr.Web
+dtf.ru	форум/сообщество
+duma-vologda.ru	госсервис
+duma.yar.ru	госсервис
+duma32.ru	госсервис
+duma39.ru	госсервис
+duma72.ru	госсервис
+dumahmao.ru	госсервис
+dumasakhalin.ru	госсервис
+dumask.ru	госсервис
+durovscode.com	IT-СМИ
+dvbank.ru	банк
+dvinaland.ru	госсервис
+dzen.ru	VK / Mail.ru
+dzeninfra.ru	VK / Mail.ru
+e-dag.ru	госсервис
+e-mordovia.ru	госсервис
+e-yakutia.ru	госсервис
+e.mindbox.ru	маркетинговая аналитика
+e1.ru	российское СМИ
+e5.ru	ритейл
+eadaily.com	российское СМИ
+eadaily.info	российское СМИ
+eadaily.net	российское СМИ
+eadaily.org	российское СМИ
+eadaily.su	российское СМИ
+eao.ru	госсервис
+eaptechka.online	Сбер
+eapteka.ru	Сбер
+ebs.ru	госсервис
+edadeal.ru	Яндекс
+edge.geo.kaspersky.com	Касперский
+edu-74.ru	госсервис
+edu.ru	госсервис
+edu.tinkoff.ru	банк
+edu22.info	госсервис
+education.tbank.ru	банк
+efbank.ru	банк
+efin.ru	российский сервис
+egais.ru	госсервис
+egov-buryatia.ru	госсервис
+ekat.ru	российское СМИ
+ekburg.ru	госсервис
+elama.ru	Яндекс
+electronicsignature.ru	банк
+eligens.cl	Генотек
+eligens.com.br	Генотек
+eligens.io	Генотек
+elkurultay.ru	госсервис
+emb.ru	банк
+emias.info	госсервис
+emias.mos.ru	медицина
+emias.ru	медицина
+energobank.ru	банк
+energotransbank.com	банк
+engels-city.ru	госсервис
+enterly.ru	банк
+envybox.company	маркетинговая аналитика
+envybox.family	маркетинговая аналитика
+envybox.io	маркетинговая аналитика
+envybox.kg	маркетинговая аналитика
+envybox.su	маркетинговая аналитика
+envycdp.com	маркетинговая аналитика
+envycdp.ru	маркетинговая аналитика
+envycrm.com	маркетинговая аналитика
+envyday.ru	маркетинговая аналитика
+epicevents.gg	VK / Mail.ru
+era-invest.ru	банк
+error-tracking.megamarket.tech	Сбер
+es-rt.com	российское СМИ
+esforce.com	VK / Mail.ru
+esforce.ru	VK / Mail.ru
+esrt.online	российское СМИ
+esrt.press	российское СМИ
+esrt.site	российское СМИ
+esrt.space	российское СМИ
+esrt.tech	российское СМИ
+esrt.website	российское СМИ
+etna.ai	банк
+etradebook.ru	магазин/маркетплейс
+eurasiadaily.su	российское СМИ
+evrasia.rest	ритейл
+evrofinance.ru	банк
+ewisdom.us.kg	магазин/маркетплейс
+eximbank.ru	банк
+expobank.ru	банк
+express.ms	российский сервис
+f6.dev	кибербезопасность
+f6.ru	кибербезопасность
+f6.security	кибербезопасность
+facct.email	кибербезопасность
+facct.ru	кибербезопасность
+farmlend.ru	медицина
+fasten.ru	путешествия/транспорт
+favt.ru	госсервис
+fedsfm.ru	госсервис
+ferra.ru	IT-СМИ
+finambank.ru	банк
+finance.ozon.ru	банк
+finstarbank.ru	банк
+finuslugi.ru	российский сервис
+fipi.ru	госсервис
+fips.ru	госсервис
+fivepost.ru	ритейл
+fix-price.com	ритейл
+flocktory.com	российский сервис
+flomni.com	российский сервис
+flowwow-images.com	магазин/маркетплейс
+flowwow.com	магазин/маркетплейс
+fon.bet	букмекер
+fon.promo	букмекер
+foodfox.ru	Яндекс
+forabank.ru	банк
+forshtadt.ru	банк
+foto-planeta.com	российский сервис
+freeassange.tech	российское СМИ
+freede.tech	российское СМИ
+freedert.online	российское СМИ
+fsb.ru	госсервис
+fss.ru	госсервис
+fstec.ru	госсервис
+funpay.com	магазин/маркетплейс
+funpay.ru	магазин/маркетплейс
+future-cs.ru	кибербезопасность
+g-ib.ae	кибербезопасность
+g-ib.ru	кибербезопасность
+g-ib.sg	кибербезопасность
+g-ib.us	кибербезопасность
+g.mindbox.ru	маркетинговая аналитика
+gainstech.ru	банк
+gamescup.ru	VK / Mail.ru
+gatewaytorussia.ru	российское СМИ
+gazeta.ru	российское СМИ
+gazetarussa.com.br	российское СМИ
+gazfond-pn.ru	российский сервис
+gazprombank.com	банк
+gazprombank.investments	банк
+gazprombank.ru	банк
+gaztransbank.ru	банк
+gb.ru	VK / Mail.ru
+gebank.ru	банк
+genbank.ru	банк
+genetic-technologies.am	Генотек
+genotek.am	Генотек
+genotek.es	Генотек
+genotek.eu	Генотек
+genotek.health	Генотек
+genotek.ru	Генотек
+geobasket.ru	магазин/маркетплейс
+gerwin.io	российский ИИ-сервис
+getsynapse.io	Сбер
+gib-global.com	кибербезопасность
+gib.sg	кибербезопасность
+gibdev.net	кибербезопасность
+gibtds.ru	кибербезопасность
+giga.chat	Сбер
+gismeteo.by	Gismeteo
+gismeteo.com	Gismeteo
+gismeteo.net	Gismeteo
+gismeteo.ru	Gismeteo
+gismeteo.st	Gismeteo
+gitverse.ru	Сбер
+gks.ru	госсервис
+gogettaxi.org	Яндекс
+goicq.org	VK / Mail.ru
+goodline.info	российский сервис
+goodline.ru	российский сервис
+google-analytics-suite.ozon.ru	магазин/маркетплейс
+gorod-elista.ru	госсервис
+gorodazov.ru	госсервис
+gorodpay.ru	путешествия/транспорт
+gorodperm.ru	госсервис
+gorzdrav.org	медицина
+gorzdrav.spb.ru	медицина
+gosdolgi.ru	банк
+goskey.ru	госсервис
+gosnadzor.ru	госсервис
+gost.ru	госсервис
+gostinfo.ru	госсервис
+gosuslugi.ru	госсервис
+goup.ai	Яндекс
+gov-murman.ru	госсервис
+gov.ru	госсервис
+gov39.ru	госсервис
+gov74.ru	госсервис
+government-nnov.ru	госсервис
+government.ru	госсервис
+govvrn.ru	госсервис
+gpb.ru	банк
+gptunnel.ru	российский ИИ-сервис
+gramotei.online	образование
+green-box-tv.com	российское СМИ
+greywallpass.com	путешествия/транспорт
+grfc.ru	госсервис
+group-ib.ae	кибербезопасность
+group-ib.co.uk	кибербезопасность
+group-ib.com	кибербезопасность
+group-ib.de	кибербезопасность
+group-ib.eu	кибербезопасность
+group-ib.ru	кибербезопасность
+group-ib.sg	кибербезопасность
+group-ib.us	кибербезопасность
+groupib.ae	кибербезопасность
+groupib.sg	кибербезопасность
+groupib.us	кибербезопасность
+grozmer.ru	госсервис
+grozny.ru	госсервис
+gshra.ru	госсервис
+gsrb.ru	госсервис
+gsrk.ru	госсервис
+gsrm.ru	госсервис
+gu-st.ru	госсервис
+gubernator96.ru	госсервис
+gw2ru.com	российское СМИ
+hacksoft.ru	IT-СМИ
+halvacard.ru	банк
+hardware.ru	IT-СМИ
+hayya.ae	Яндекс
+hello-doc.ru	медицина
+hellodoc.app	медицина
+hellodoc.ru	медицина
+hh.by	HeadHunter
+hh.kz	HeadHunter
+hh.ru	HeadHunter
+hhcdn.ru	HeadHunter
+home.bank	банк
+homecredit.ru	банк
+hostland.ru	российский сервис
+hrtek.ru	VK / Mail.ru
+hse.ru	образование
+hural-buryatia.ru	госсервис
+huralrk.ru	госсервис
+hva.im	банк
+i-ola.ru	госсервис
+ibamoscow.ru	банк
+icbcmoscow.ru	банк
+icq-download.com	VK / Mail.ru
+icq-mobile.com	VK / Mail.ru
+icq-online.com	VK / Mail.ru
+icq-phone.com	VK / Mail.ru
+icq-phone.org	VK / Mail.ru
+icq.asia	VK / Mail.ru
+icq.at	VK / Mail.ru
+icq.biz	VK / Mail.ru
+icq.com	VK / Mail.ru
+icq.de	VK / Mail.ru
+icq.eu	VK / Mail.ru
+icq.fr	VK / Mail.ru
+icq.im	VK / Mail.ru
+icq.lt	VK / Mail.ru
+icq.mobi	VK / Mail.ru
+icq.org	VK / Mail.ru
+icq.ru	VK / Mail.ru
+icq.sg	VK / Mail.ru
+icq2mobile.com	VK / Mail.ru
+icq5.com	VK / Mail.ru
+icqanywhere.com	VK / Mail.ru
+icqbrasil.com	VK / Mail.ru
+icqbrazil.com	VK / Mail.ru
+icqchat.com	VK / Mail.ru
+icqflirting.com	VK / Mail.ru
+icqgame.com	VK / Mail.ru
+icqgames.com	VK / Mail.ru
+icqkids.com	VK / Mail.ru
+icqmail.com	VK / Mail.ru
+icqmail.net	VK / Mail.ru
+icqonline.com	VK / Mail.ru
+icqpassword.com	VK / Mail.ru
+icqpeople.com	VK / Mail.ru
+icqservers.com	VK / Mail.ru
+icqservice.com	VK / Mail.ru
+icqsupportteam.com	VK / Mail.ru
+icqsystem.com	VK / Mail.ru
+icqsystems.com	VK / Mail.ru
+icqtoday.com	VK / Mail.ru
+icqtutor.com	VK / Mail.ru
+icqvideo.com	VK / Mail.ru
+id.ru	Сбер
+ideco.dev	кибербезопасность
+ideco.ru	кибербезопасность
+idecosoftware.ru	кибербезопасность
+idx5.ru	ритейл
+iguides.ru	IT-СМИ
+ilovesakura.ru	ритейл
+iltumen.ru	госсервис
+imgsmail.ru	VK / Mail.ru
+in-bank.ru	банк
+inbox.ru	VK / Mail.ru
+informer.yandex.ru	Яндекс
+ingobank.ru	банк
+ingushetia.ru	госсервис
+inosmi.ru	российское СМИ
+inplat.ru	МегаФон
+insideok.ru	VK / Mail.ru
+internet.ru	VK / Mail.ru
+internet.yandex.ru	сервис определения IP
+investpay.ru	банк
+irk.ru	госсервис
+irkobl.ru	госсервис
+irkutsk.ru	госсервис
+is74.ru	российский сервис
+isnbank.ru	банк
+it-katok.ru	банк
+it-picnic.ru	банк
+it-piknik.ru	банк
+it-territory.com	VK / Mail.ru
+itb.ru	банк
+ivanovo.ru	госсервис
+ivanovoobl.ru	госсервис
+ivi.ru	развлечения/видео
+ivi.tv	развлечения/видео
+ivicdn.tv	развлечения/видео
+ixbt.com	IT-СМИ
+ixbt.games	IT-СМИ
+ixbt.market	IT-СМИ
+ixbt.media	IT-СМИ
+ixbt.pro	IT-СМИ
+ixbt.ru	IT-СМИ
+ixbt.shop	IT-СМИ
+ixbt.site	IT-СМИ
+ixbt.video	IT-СМИ
+izbirkom.ru	госсервис
+izh.ru	госсервис
+izhevsk.ru	госсервис
+jamal.ru	госсервис
+jar.ru	госсервис
+jfn.su	банк
+jinrieluosi.cn	российское СМИ
+jira-tcsbank.ru	банк
+jivo.chat	Сбер
+jivo.ru	Сбер
+jivochat.co.in	Сбер
+jivochat.co.za	Сбер
+jivochat.com	Сбер
+jivochat.com.br	Сбер
+jivochat.com.co	Сбер
+jivochat.com.pe	Сбер
+jivochat.com.tr	Сбер
+jivochat.de	Сбер
+jivochat.es	Сбер
+jivochat.ng	Сбер
+jivochat.ru	Сбер
+jivosite.com	Сбер
+jivosite.ru	Сбер
+joyreactor.cc	форум/сообщество
+jpmorgan.ru	банк
+jump.taxi	банк
+jumpwork.ru	банк
+justveryok.com	VK / Mail.ru
+jx5.ru	ритейл
+k-bnk.ru	банк
+kakpishem.ru	образование
+kalmregion.ru	госсервис
+kalmykia.ru	госсервис
+kaluga-gov.ru	госсервис
+kaluga.ru	госсервис
+kamchatka.ru	госсервис
+kamensk-uralskiy.ru	госсервис
+kamgov.ru	госсервис
+kamkombank.ru	банк
+kanzlerdaddy.ru	российское СМИ
+karelia-zs.ru	госсервис
+karelia.ru	госсервис
+karmahelp.ru	банк
+karta-banka-rf.ru	банк
+kartaslov.ru	образование
+kaspersky-labs.com	Касперский
+kaspersky.be	Касперский
+kaspersky.ca	Касперский
+kaspersky.co.in	Касперский
+kaspersky.co.jp	Касперский
+kaspersky.co.kr	Касперский
+kaspersky.co.th	Касперский
+kaspersky.co.uk	Касперский
+kaspersky.co.za	Касперский
+kaspersky.com	Касперский
+kaspersky.com.au	Касперский
+kaspersky.com.br	Касперский
+kaspersky.com.cn	Касперский
+kaspersky.com.hk	Касперский
+kaspersky.com.pl	Касперский
+kaspersky.com.tr	Касперский
+kaspersky.com.tw	Касперский
+kaspersky.com.vn	Касперский
+kaspersky.cz	Касперский
+kaspersky.de	Касперский
+kaspersky.dk	Касперский
+kaspersky.dz	Касперский
+kaspersky.es	Касперский
+kaspersky.fi	Касперский
+kaspersky.fr	Касперский
+kaspersky.gr	Касперский
+kaspersky.it	Касперский
+kaspersky.kz	Касперский
+kaspersky.ma	Касперский
+kaspersky.my	Касперский
+kaspersky.nl	Касперский
+kaspersky.pt	Касперский
+kaspersky.ro	Касперский
+kaspersky.rs	Касперский
+kaspersky.ru	Касперский
+kaspersky.se	Касперский
+kaspiysk.org	госсервис
+kazan.ru	госсервис
+kazanexpress.ru	ритейл
+kbb.ru	банк
+kbr.ru	госсервис
+kchgov.ru	госсервис
+kchr.info	госсервис
+kchr.ru	госсервис
+kemerovo.ru	госсервис
+keyboardmen.com	VK / Mail.ru
+keyx5.ru	ритейл
+khabarovsk.ru	госсервис
+khabarovskadm.ru	госсервис
+khabkrai.ru	госсервис
+khakassia.ru	госсервис
+khangar.net	российское СМИ
+khogov.ru	госсервис
+khural.org	госсервис
+khv.ru	госсервис
+killercb.ru	маркетинговая аналитика
+kinescopecdn.net	развлечения/видео
+kinopoisk-ru.clstorage.net	развлечения/видео
+kinopoisk.ru	развлечения/видео
+kinorium.com	развлечения/видео
+kion.ru	МТС
+kirov.ru	госсервис
+kirovreg.ru	госсервис
+klgd.ru	госсервис
+klinikabudzdorov.ru	медицина
+knightspeak.com	VK / Mail.ru
+kod.ru	IT-СМИ
+koddobra.ru	VK / Mail.ru
+kontur-inc.com	Контур
+kontur.host	Контур
+kontur.ru	Контур
+kopeysk-okrug.ru	госсервис
+koronapay.com	банк
+koshelek.app	банк
+koshelev-bank.ru	банк
+kosoblduma.ru	госсервис
+kostroma.ru	госсервис
+kp.yandex.net	развлечения/видео
+krasnodar.ru	госсервис
+krasnodar.su	госсервис
+krasnoeibeloe.ru	ритейл
+krasnoyarsk.ru	госсервис
+krd.ru	госсервис
+kremlin.ru	госсервис
+kremlinbank.ru	банк
+krskstate.ru	госсервис
+ksn-cinfo-geo.kaspersky-labs.com	Касперский
+ksn-cinfo.geoksn.kaspersky.com	Касперский
+ksn-crypto-info-geo.kaspersky-labs.com	Касперский
+ksn-crypto-kas-geo.kaspersky-labs.com	Касперский
+ksn-crypto-tcert-geo.kaspersky-labs.com	Касперский
+ksn-crypto-url-geo.kaspersky-labs.com	Касперский
+ksn-crypto-verdict-geo.kaspersky-labs.com	Касперский
+ksn-crypto-wifiplus-geo.kaspersky-labs.com	Касперский
+ksn-crypto-wifiplus.geoksn.kaspersky.com	Касперский
+ksn-dc1-cert.geoksn.kaspersky.com	Касперский
+ksn-dc1-file.geoksn.kaspersky.com	Касперский
+ksn-dc1.geoksn.kaspersky.com	Касперский
+ksn-file-geo.kaspersky-labs.com	Касперский
+ksn-file.geoksn.kaspersky.com	Касперский
+ksn-info-geo.kaspersky-labs.com	Касперский
+ksn-info.geoksn.kaspersky.com	Касперский
+ksn-kas.geoksn.kaspersky.com	Касперский
+ksn-mdr.geoksn.kaspersky.com	Касперский
+ksn-tcert-geo.kaspersky-labs.com	Касперский
+ksn-tcert.geoksn.kaspersky.com	Касперский
+ksn-url-geo.kaspersky-labs.com	Касперский
+ksn-url.geoksn.kaspersky.com	Касперский
+ksn-verdict-geo.kaspersky-labs.com	Касперский
+ksn-verdict.geoksn.kaspersky.com	Касперский
+ksrf.ru	госсервис
+ktalk.host	Контур
+ktalk.ru	Контур
+ktech.team	российское СМИ
+kttk.ru	ТТК
+kuban.ru	госсервис
+kubankredit.ru	банк
+kubzsk.ru	госсервис
+kuper.ru	Сбер
+kurgan-city.ru	госсервис
+kurgan.ru	госсервис
+kurganobl.ru	госсервис
+kursk.ru	госсервис
+kurskduma.ru	госсервис
+kuzbank.ru	банк
+lamoda.ru	ритейл
+lanta.ru	банк
+lenobl.ru	госсервис
+lenoblzaks.ru	госсервис
+lenta.com	ритейл
+lenta.tech	ритейл
+lerna.ru	VK / Mail.ru
+letai.ru	российский сервис
+lexgarant.com	российский сервис
+lifestyle-tec.ru	банк
+ligadobra.ru	букмекер
+ligastavok-csr.ru	букмекер
+ligastavok.ru	букмекер
+lipetsk.ru	госсервис
+list.ru	VK / Mail.ru
+litres.ru	российский сервис
+lockobank.ru	банк
+log.dzen.ru	VK / Mail.ru
+log.strm.yandex.ru	Яндекс
+lovina.app	VK / Mail.ru
+lovit.ru	российский сервис
+loyalnost-adv.ozon.ru	магазин/маркетплейс
+magadan.ru	госсервис
+magnit.com	ритейл
+magnit.ru	ритейл
+magnitogorsk.ru	госсервис
+magoblduma.ru	госсервис
+maikop.ru	госсервис
+mail-carrotquest.io	маркетинговая аналитика
+mail.ru	VK / Mail.ru
+mailicq.org	VK / Mail.ru
+malotogo.ru	банк
+mari-el.ru	госсервис
+mari.ru	госсервис
+marine.ru	госсервис
+maritimebank.com	банк
+market.ru	Яндекс
+marketing-info.wildberries.ru	магазин/маркетплейс
+marketplace-sentry.wb.ru	магазин/маркетплейс
+max-tcs.ru	банк
+max.ru	VK / Mail.ru
+mc.yandex.com	Яндекс
+mc.yandex.net	Яндекс
+mc.yandex.ru	Яндекс
+mc.yango.com	Яндекс
+mcbank.ru	банк
+mcc250.pub.3gppnetwork.org	российский сервис
+mcs.st	VK / Mail.ru
+mcx.ru	госсервис
+mdr.ksn.kaspersky-labs.com	Касперский
+medflex.ru	медицина
+mediumquality.ru	VK / Mail.ru
+medlock.ru	медицина
+medrocket.me	медицина
+medrocket.ru	медицина
+medsi-premium.ru	медицина
+medsi.com	медицина
+medsi.pro	медицина
+medsi.ru	медицина
+medtochka.ru	медицина
+megabitus.com	российский сервис
+megafon.cloud	МегаФон
+megafon.com	МегаФон
+megafon.ru	МегаФон
+megafonpro.ru	МегаФон
+megamarket.ru	Сбер
+megamarket.tech	Сбер
+megapbx.ru	МегаФон
+megapteka.ru	медицина
+megatech-it.ru	МегаФон
+mel.fm	образование
+melfm.ru	образование
+memealerts.com	VK / Mail.ru
+metallinvestbank.ru	банк
+meteofor.com	Gismeteo
+meteofor.st	Gismeteo
+meteoinfo.ru	госсервис
+meteorf.ru	госсервис
+meteum.ai	Яндекс
+metib.ru	банк
+metrics.21-school.ru	Сбер
+metrics.viqeo.tv	VK / Mail.ru
+metrika.kontur.ru	Контур
+metrika.yandex.com	Яндекс
+metrika.yandex.net	Яндекс
+metrika.yandex.ru	Яндекс
+metro-cc.ru	ритейл
+metro.spb.ru	путешествия/транспорт
+mfa.center	российский сервис
+mfk-bank.ru	банк
+mfk-t-finance.ru	банк
+mgfn.ru	МегаФон
+mgfoms.ru	госсервис
+mgts.ru	МТС
+mhcb.ru	банк
+mhcbr.ru	банк
+mid.ru	госсервис
+midural.ru	госсервис
+mil.ru	госсервис
+mind-box.ru	маркетинговая аналитика
+mindbox-notifications.ru	маркетинговая аналитика
+mindbox.cloud	маркетинговая аналитика
+mindbox.group	маркетинговая аналитика
+mindbox.ru	маркетинговая аналитика
+mindbox.site	маркетинговая аналитика
+mindbox.so	маркетинговая аналитика
+minfin.ru	госсервис
+minfintuva.ru	госсервис
+minstroyrf.ru	госсервис
+mirabilis.com	VK / Mail.ru
+miranda-media.ru	российский сервис
+mirandaicq.com	VK / Mail.ru
+mironline.ru	российский сервис
+mirpay.ru	Mir Pay / НСПК
+mirpayonline.ru	российский сервис
+mk-chr.ru	госсервис
+mkb.ru	банк
+mkrf.ru	госсервис
+mlbootcamp.ru	VK / Mail.ru
+mm.ru	ритейл
+mnogolososya.ru	ритейл
+mobile-bb.com	букмекер
+mobile-icq.com	VK / Mail.ru
+mobileicq.com	VK / Mail.ru
+mobileid.ru	МегаФон
+modulbank.ru	банк
+moex.com	банк
+mofoms.ru	медицина
+mondnr.ru	госсервис
+moneta.ru	банк
+mordovia.ru	госсервис
+more.tv	развлечения/видео
+mos-gorsud.ru	госсервис
+mos-sud.ru	госсервис
+mos.ru	госсервис
+mos.transport.vtb.ru	путешествия/транспорт
+mosgorzdrav.ru	госсервис
+mosmetro.ru	путешествия/транспорт
+mosmetro.tech	путешествия/транспорт
+mosoblduma.ru	госсервис
+mospat.ru	госсервис
+mosreg.ru	госсервис
+movika.com	VK / Mail.ru
+mp.world	магазин/маркетплейс
+mpgw-my.com	VK / Mail.ru
+mradx.net	VK / Mail.ru
+mrgcdn.ru	VK / Mail.ru
+ms.dzen.ru	VK / Mail.ru
+ms.vk.com	VK / Mail.ru
+ms.vk.ru	VK / Mail.ru
+mspbank.ru	банк
+mts-link.ru	МТС
+mts-ws.net	МТС
+mts.ru	МТС
+mtsbank.ru	МТС
+mtsdengi.ru	МТС
+mtsmedia.ru	МТС
+multifactor.ru	российский сервис
+multifon.ru	МегаФон
+murmansk.ru	госсервис
+murom.info	госсервис
+mvd.ru	госсервис
+mvideo.edna.io	ритейл
+mvideo.ru	ритейл
+mvk.com	VK / Mail.ru
+mvs-bank.ru	банк
+my-evp.ru	госсервис
+my-manager-account.com	Яндекс
+my-tbank.ru	банк
+my.com	VK / Mail.ru
+my.games	VK / Mail.ru
+myadx.net	VK / Mail.ru
+myapelsin.ru	банк
+mycdn.me	VK / Mail.ru
+myenvy.ru	маркетинговая аналитика
+myip.ru	сервис определения IP
+myip2.ru	сервис определения IP
+mymts.ru	МТС
+myoffice.ru	МойОфис
+myoffice.team	МойОфис
+myspar.ru	ритейл
+mytopf.com	VK / Mail.ru
+mytrk.link	VK / Mail.ru
+myttk.ru	ТТК
+mytyshi.ru	госсервис
+n-vartovsk.ru	госсервис
+nabchelny.ru	госсервис
+nalchik.ru	госсервис
+nalog.ru	госсервис
+nationalclearingcentre.ru	банк
+naydex.net	Яндекс
+nbki.ru	российский сервис
+neon.click	Сбер
+netcraze.club	Netcraze (Keenetic)
+netcraze.link	Netcraze (Keenetic)
+netcraze.pro	Netcraze (Keenetic)
+netcraze.ru	Netcraze (Keenetic)
+netmonet.co	российский сервис
+netschool.website	госсервис
+nevadm.ru	госсервис
+new-adv.ozon.ru	магазин/маркетплейс
+ngenix.net	российский сервис
+nico-bank.ru	банк
+nipbank.ru	банк
+nkcbank.ru	банк
+nmosk.ru	госсервис
+nn.ru	госсервис
+nobl.ru	госсервис
+noosferabank.ru	банк
+norvikbank.ru	банк
+noticias-rt.com	российское СМИ
+notik.ru	ритейл
+notimundo.press	российское СМИ
+nov.ru	госсервис
+novikom.ru	банк
+novo-sibirsk.ru	госсервис
+novobank.ru	банк
+novoblduma.ru	госсервис
+novoshakhtinsk.org	госсервис
+novosibirsk.ru	госсервис
+novotelecom.ru	российский сервис
+novreg.ru	госсервис
+nplus1.ru	российский сервис
+ns-bank.ru	банк
+nsd.ru	банк
+nsk.ru	госсервис
+nskbl.ru	банк
+nslnr.su	госсервис
+nso.ru	госсервис
+nspk.ru	Mir Pay / НСПК
+nsrd.ru	госсервис
+ntagil.org	госсервис
+nvkb.ru	госсервис
+o-courier.ru	магазин/маркетплейс
+o-uchi.ru	VK / Mail.ru
+o3.ru	магазин/маркетплейс
+o3t.ru	магазин/маркетплейс
+o3team.ru	магазин/маркетплейс
+o7.com	Ростелеком
+oblsovet.ru	госсервис
+obr03.ru	образование
+obs.mts.ru	МТС
+ocourier.ru	магазин/маркетплейс
+odkl.ru	VK / Mail.ru
+odnoklasniki.by	VK / Mail.ru
+odnoklasniki.ua	VK / Mail.ru
+odnoklassniki.am	VK / Mail.ru
+odnoklassniki.by	VK / Mail.ru
+odnoklassniki.co.ee	VK / Mail.ru
+odnoklassniki.eu	VK / Mail.ru
+odnoklassniki.lv	VK / Mail.ru
+odnoklassniki.ru	VK / Mail.ru
+odnoklassniki.tj	VK / Mail.ru
+ognihome.com	российский сервис
+ok.me	VK / Mail.ru
+ok.ru	VK / Mail.ru
+okbank.ru	банк
+okcdn.ru	VK / Mail.ru
+okko.sport	развлечения/видео
+okko.tv	развлечения/видео
+okkoapi.tv	развлечения/видео
+okl.lt	VK / Mail.ru
+oknovrossiu.ru	российское СМИ
+okolo.app	ритейл
+oktadm.ru	госсервис
+oktech.ru	VK / Mail.ru
+oms.karelia.ru	медицина
+omsk.ru	госсервис
+omskportal.ru	госсервис
+on-media.ru	МТС
+oneme.ru	VK / Mail.ru
+onlime.ru	Ростелеком
+onlyjobs.ru	магазин/маркетплейс
+ooc-school.ru	госсервис
+opennet.dev	форум/сообщество
+opennet.ru	форум/сообщество
+orb.ru	госсервис
+orbank.ru	банк
+orel-region.ru	госсервис
+oreloblsovet.ru	госсервис
+orenburg-gov.ru	госсервис
+oskelly.co	ритейл
+oskelly.ru	ритейл
+oskol.city	госсервис
+ostin.com	ритейл
+ostrovok.ru	путешествия/транспорт
+otello.ru	Сбер
+otpbank.ru	банк
+otzovik.com	российский сервис
+ovcl.ru	IT-СМИ
+overclock.ru	IT-СМИ
+overclocker.ru	IT-СМИ
+overclockers.ru	IT-СМИ
+overclocking.ru	IT-СМИ
+overi.ru	IT-СМИ
+ozon-credit.ru	магазин/маркетплейс
+ozon-dostavka.ru	магазин/маркетплейс
+ozon-tech.ru	магазин/маркетплейс
+ozon.app	магазин/маркетплейс
+ozon.by	магазин/маркетплейс
+ozon.com	маркетплейс (Ozon)
+ozon.com.by	магазин/маркетплейс
+ozon.com.kz	магазин/маркетплейс
+ozon.dev	магазин/маркетплейс
+ozon.express	магазин/маркетплейс
+ozon.global	магазин/маркетплейс
+ozon.kz	магазин/маркетплейс
+ozon.li	магазин/маркетплейс
+ozon.market	магазин/маркетплейс
+ozon.ru	маркетплейс (Ozon)
+ozon.tech	магазин/маркетплейс
+ozon.tm	магазин/маркетплейс
+ozon.travel	магазин/маркетплейс
+ozoncamp.pro	магазин/маркетплейс
+ozoncard.ru	магазин/маркетплейс
+ozoncom.by	магазин/маркетплейс
+ozoncorporate.ru	магазин/маркетплейс
+ozone.ru	маркетплейс (Ozon)
+ozonglobalevents.com	магазин/маркетплейс
+ozonpartners.by	магазин/маркетплейс
+ozonpartners.ru	магазин/маркетплейс
+ozonrocet.by	магазин/маркетплейс
+ozonroket.by	магазин/маркетплейс
+ozonru.co.il	магазин/маркетплейс
+ozonru.com	магазин/маркетплейс
+ozonru.eu	магазин/маркетплейс
+ozonru.me	магазин/маркетплейс
+ozonsport.ru	магазин/маркетплейс
+ozonstatus.ru	магазин/маркетплейс
+ozonusercontent.com	маркетплейс (Ozon)
+p00.upd.kaspersky.com	Касперский
+p01.upd.kaspersky.com	Касперский
+p02.upd.kaspersky.com	Касперский
+p03.upd.kaspersky.com	Касперский
+p04.upd.kaspersky.com	Касперский
+p05.upd.kaspersky.com	Касперский
+p06.upd.kaspersky.com	Касперский
+p07.upd.kaspersky.com	Касперский
+p08.upd.kaspersky.com	Касперский
+p09.upd.kaspersky.com	Касперский
+p10.upd.kaspersky.com	Касперский
+p11.upd.kaspersky.com	Касперский
+p12.upd.kaspersky.com	Касперский
+p13.upd.kaspersky.com	Касперский
+p14.upd.kaspersky.com	Касперский
+p15.upd.kaspersky.com	Касперский
+p16.upd.kaspersky.com	Касперский
+p17.upd.kaspersky.com	Касперский
+p18.upd.kaspersky.com	Касперский
+p19.upd.kaspersky.com	Касперский
+parlament09.ru	госсервис
+parlamentchr.ru	госсервис
+parlamentri.ru	госсервис
+patriarchia.ru	госсервис
+payecom.ru	Сбер
+payment.ru	банк
+paywb.com	магазин/маркетплейс
+paywb.ru	магазин/маркетплейс
+payzonaecom.com	банк
+penza.ru	госсервис
+perekrestok.com	ритейл
+perekrestok.ru	ритейл
+perm.ru	госсервис
+permkrai.ru	госсервис
+pervbank.ru	банк
+pfrf.ru	госсервис
+phoenix-ca.ru	банк
+pikabu.ru	форум/сообщество
+pikhtabank.ru	банк
+pishi-pravilno.ru	образование
+pixel.rustore.ru	VK / Mail.ru
+pixel.yandex.com	Яндекс
+pixonic.com	VK / Mail.ru
+planetazdorovo.ru	медицина
+platiecom.ru	Сбер
+playfamily.ru	развлечения/видео
+pnzreg.ru	госсервис
+pobeda.page	российское СМИ
+pochta.ru	российский сервис
+pochtabank.ru	банк
+podorozhnik.spb.ru	путешествия/транспорт
+podryad.tv	российский сервис
+poidem.ru	банк
+polyclinika.ru	медицина
+polza.ai	российский ИИ-сервис
+ponyexpress.ru	российский сервис
+popmechanic.io	маркетинговая аналитика
+popmechanic.ru	маркетинговая аналитика
+posledovania.ru	российское СМИ
+poudobnee.com	магазин/маркетплейс
+pravdnr.ru	госсервис
+pravilno-pishem.ru	образование
+pravitelstvorb.ru	госсервис
+pravmin74.ru	госсервис
+pravmir.com	российское СМИ
+pravmir.ru	российское СМИ
+pravoslavie.ru	российское СМИ
+premier.one	развлечения/видео
+premiumlive.site	российское СМИ
+pressria.ru	российское СМИ
+prim-edu.ru	госсервис
+primbank.ru	банк
+primorsky.ru	госсервис
+priobye.ru	банк
+priovtb.com	банк
+private-banking.ru	банк
+probolezny.ru	медицина
+prod-my.games	VK / Mail.ru
+prodcontest.com	банк
+prodoctorov.ru	медицина
+prodota.ru	форум/сообщество
+prodvizhenie-adv.ozon.ru	магазин/маркетплейс
+promodj.com	развлечения/видео
+protabletky.ru	медицина
+prvadm.ru	госсервис
+prvbank.ru	банк
+psb-ocenka.ru	банк
+psb.ru	банк
+psbank.ru	банк
+psk.ru	госсервис
+pskb.com	банк
+pskov.ru	госсервис
+pskovgorod.ru	госсервис
+ptcloud.ru	кибербезопасность
+ptsecurity.com	кибербезопасность
+ptz.ru	госсервис
+public.express	российский сервис
+pushgrow.io	маркетинговая аналитика
+pvubank.com	банк
+pz.help	медицина
+qms.ru	российский сервис
+questions-adv.ozon.ru	магазин/маркетплейс
+quizlink.ru	маркетинговая аналитика
+r.mail.ru	VK / Mail.ru
+r0.mail.ru	VK / Mail.ru
+r0.mradx.net	VK / Mail.ru
+r1.mail.ru	VK / Mail.ru
+rabbitcounter.com	VK / Mail.ru
+rabota.by	HeadHunter
+radar.imgsmail.ru	VK / Mail.ru
+radiosputnik.ria.ru	российское СМИ
+radiosputnik.ru	российское СМИ
+raiffeisen.ru	банк
+rambler.ru	российское СМИ
+randomgodbot.com	российский сервис
+rbcollect.ru	банк
+rbcredit.ru	банк
+rbsgate.com	банк
+rbsuat.com	банк
+rbth.com	российское СМИ
+rdb.ru	банк
+rdrom.ru	магазин/маркетплейс
+realtyverif.ru	Яндекс
+reaviz.com	медицина
+reaviz.ru	медицина
+redcom.net	российский сервис
+redcom.ru	российский сервис
+refresh-bkg.activation-v2.kaspersky.com	Касперский
+regard.ru	ритейл
+regionvideo.ru	госсервис
+reklama.mail.ru	VK / Mail.ru
+relap.mail.ru	VK / Mail.ru
+rencapbank.ru	банк
+rencredit.ru	банк
+renins.com	российский сервис
+renins.ru	российский сервис
+report-megafon.ru	МегаФон
+report.ap.yandex-net.ru	Яндекс
+reso-med.com	медицина
+reso-med.ru	медицина
+resocreditbank.ru	банк
+restnproducts.ru	Сбер
+restream-media.net	развлечения/видео
+restream.ru	развлечения/видео
+rf-sim-mobile.ru	банк
+ria.ru	российское СМИ
+rkomi.ru	госсервис
+rkursk.ru	госсервис
+rncb.ru	банк
+rncoluminis.ru	банк
+ro-edu.ru	госсервис
+robohall.tech	российский сервис
+robotext.io	российский ИИ-сервис
+rocketozon.by	магазин/маркетплейс
+roistat.com	российский сервис
+romanovs100.com	российское СМИ
+rosatom.ru	госсервис
+rosbank-auto.ru	банк
+rosbank-capital.ru	банк
+rosbank-credit.com	банк
+rosbank-dom.ru	банк
+rosbank-leasing.ru	банк
+rosbank.ru	банк
+roscosmos.ru	госсервис
+rosdorbank.ru	банк
+rosgvard.ru	госсервис
+rosminzdrav.ru	госсервис
+rosmorport.ru	госсервис
+rospotrebnadzor.ru	госсервис
+rosreestr.ru	госсервис
+rossiyasegodnya.com	российское СМИ
+rostaxi.org	Яндекс
+rostelecom-rb.ru	Ростелеком
+rostelecom.ru	Ростелеком
+rostics.ru	ритейл
+rostov-gorod.ru	госсервис
+rrtp.ru	путешествия/транспорт
+rs.mail.ru	VK / Mail.ru
+rsb.ru	банк
+rshb.ru	банк
+rso-a.ru	госсервис
+rt-school.online	российское СМИ
+rt.com	российское СМИ
+rt.rs	российское СМИ
+rt.ru	Ростелеком
+rtarabic.com	российское СМИ
+rtarabic.net	российское СМИ
+rtarabic.org	российское СМИ
+rtarabic.ru	российское СМИ
+rtbcdn.ru	развлечения/видео
+rtbrasil.com	российское СМИ
+rtbrasil.info	российское СМИ
+rtde.agency	российское СМИ
+rtde.expert	российское СМИ
+rtde.express	российское СМИ
+rtde.info	российское СМИ
+rtde.life	российское СМИ
+rtde.live	российское СМИ
+rtde.me	российское СМИ
+rtde.media	российское СМИ
+rtde.online	российское СМИ
+rtde.org	российское СМИ
+rtde.press	российское СМИ
+rtde.site	российское СМИ
+rtde.team	российское СМИ
+rtde.tech	российское СМИ
+rtde.website	российское СМИ
+rtde.world	российское СМИ
+rtde.xyz	российское СМИ
+rtdefree.info	российское СМИ
+rtdefree.me	российское СМИ
+rtdefree.online	российское СМИ
+rtdefree.tech	российское СМИ
+rtdoc.tv	российское СМИ
+rtdocumentary.online	российское СМИ
+rteam.dev	российское СМИ
+rteam.tech	российское СМИ
+rtenafrique.tv	российское СМИ
+rtenfrancais.tv	российское СМИ
+rtenfrance.tv	российское СМИ
+rtespanol.com	российское СМИ
+rtfestival.ru	российское СМИ
+rtfrance.tv	российское СМИ
+rtnewsde.com	российское СМИ
+rtnewsde.online	российское СМИ
+rtnewsde.pro	российское СМИ
+rtnewsde.site	российское СМИ
+rtnewsde.tech	российское СМИ
+rtnewsru.com	российское СМИ
+rtrunews.com	российское СМИ
+rttv.com	российское СМИ
+rttv.ru	российское СМИ
+rtxv.ru	российское СМИ
+rtyva.ru	госсервис
+ru.ccb.com	банк
+ru.com	российский сервис
+ru.net	российский сервис
+rubtsovsk.org	госсервис
+rugpt.io	российский ИИ-сервис
+ruhub.tv	VK / Mail.ru
+runewsrt.com	российское СМИ
+ruptly.agency	российское СМИ
+ruptly.tv	российское СМИ
+ruptly.video	российское СМИ
+rupto.ru	госсервис
+rurtnews.com	российское СМИ
+rusfinance.ru	банк
+rusfinancebank.ru	банк
+russiabeyond.com	российское СМИ
+russiaislove.com	российское СМИ
+russiandesigncup.ru	VK / Mail.ru
+russiatoday.com	российское СМИ
+russiatoday.net	российское СМИ
+russiatoday.ru	российское СМИ
+russiatoday.tv	российское СМИ
+russieactuelle.fr	российское СМИ
+russoutdoor.ru	магазин/маркетплейс
+rustore.ru	VK / Mail.ru
+rustore.team	VK / Mail.ru
+rustore.tv	VK / Mail.ru
+rutaxi.ru	Яндекс
+rutube.ru	развлечения/видео
+rutube.sport	развлечения/видео
+rutubelist.ru	развлечения/видео
+rwb.ru	магазин/маркетплейс
+rwbautomation.ru	магазин/маркетплейс
+rwbautomation.tech	магазин/маркетплейс
+rwbgeo.ru	магазин/маркетплейс
+ryazan.ru	госсервис
+rybinsk.ru	госсервис
+rzd-bonus.ru	путешествия/транспорт
+rzd.ru	путешествия/транспорт
+s.mindbox.ru	маркетинговая аналитика
+s00.upd.kaspersky.com	Касперский
+s01.upd.kaspersky.com	Касперский
+s02.upd.kaspersky.com	Касперский
+s03.upd.kaspersky.com	Касперский
+s04.upd.kaspersky.com	Касперский
+s05.upd.kaspersky.com	Касперский
+s06.upd.kaspersky.com	Касперский
+s07.upd.kaspersky.com	Касперский
+s08.upd.kaspersky.com	Касперский
+s09.upd.kaspersky.com	Касперский
+s10.upd.kaspersky.com	Касперский
+s11.upd.kaspersky.com	Касперский
+s12.upd.kaspersky.com	Касперский
+s13.upd.kaspersky.com	Касперский
+s14.upd.kaspersky.com	Касперский
+s15.upd.kaspersky.com	Касперский
+s16.upd.kaspersky.com	Касперский
+s17.upd.kaspersky.com	Касперский
+s18.upd.kaspersky.com	Касперский
+s19.upd.kaspersky.com	Касперский
+saas-support.com	маркетинговая аналитика
+safeliner.tech	банк
+sage-observability.tech	банк
+sakhalin.ru	госсервис
+sakhttk.ru	ТТК
+salavatsovet.ru	госсервис
+samara.ru	госсервис
+samgd.ru	госсервис
+samokat.ru	Сбер
+samregion.ru	госсервис
+saratov.ru	госсервис
+saratovmer.ru	госсервис
+sayeasy.eu	VK / Mail.ru
+sber-bank.by	Сбер
+sber.pro	Сбер
+sber.ru	Сбер
+sberauto.com	Сбер
+sberbank-insurance.ru	Сбер
+sberbank-tele.com	Сбер
+sberbank.com	Сбер
+sberbank.ru	Сбер
+sberbankaktivno.ru	Сбер
+sberbankins.ru	Сбер
+sbercloud.ru	Сбер
+sbercloud.tech	Сбер
+sberdevices.ru	Сбер
+sberdisk.ru	Сбер
+sberfactoring.ru	Сбер
+sberhealth.ru	Сбер
+sberindex.ru	Сбер
+sberleasing.ru	Сбер
+sberlogistics.ru	Сбер
+sbermarketing.ru	Сбер
+sbermegamarket.ru	Сбер
+sbermobile.ru	Сбер
+sberpb.ru	Сбер
+sberpro.vedomosti.ru	Сбер
+sberspasibo.ru	Сбер
+sbertech.ru	Сбер
+sbertroika.ru	Сбер
+sbibankllc.ru	банк
+sbpvtb.ru	банк
+sbrf.ru	Сбер
+scartel.ru	МегаФон
+scb.ru	банк
+sdm.ru	банк
+sdnao.ru	госсервис
+seb.ru	банк
+seclab.lat	IT-СМИ
+securitylab.ru	IT-СМИ
+selkombank.ru	банк
+sentry-ng.g.smailru.net	VK / Mail.ru
+sentry.dev-my.com	VK / Mail.ru
+sentry.dev-my.games	VK / Mail.ru
+sentry.iptv.rt.ru	Ростелеком
+sentry.kontur.host	Контур
+sentry.mindbox.ru	маркетинговая аналитика
+sentry.ozon.ru	магазин/маркетплейс
+sentry.popmechanic.ru	маркетинговая аналитика
+sentry.rustore.ru	VK / Mail.ru
+sentry.sberauto.com	Сбер
+sentry.viqeo.tv	VK / Mail.ru
+sentry.wb.ru	магазин/маркетплейс
+sentry.x5.ru	ритейл
+sergiev-posad.ru	госсервис
+servernews.ru	IT-СМИ
+setevoygorodkrasnodar.ru	образование
+setka.ru	HeadHunter
+sevastopol.ru	госсервис
+seversknet.ru	госсервис
+sevnb.ru	банк
+sevzakon.ru	госсервис
+sferum-dev.ru	VK / Mail.ru
+sferum.ru	VK / Mail.ru
+sfunpay.com	магазин/маркетплейс
+sgcheck.ru	банк
+sgo-egov66.ru	образование
+sgo.tvobr.ru	образование
+sgo12.ru	образование
+sgo171.ru	образование
+sgo41.ru	образование
+sgoedu74.ru	образование
+shedevrum.ai	Яндекс
+shedevrum.com	Яндекс
+shedevrum.ru	Яндекс
+shop-rt.com	российское СМИ
+sibsoc.ru	банк
+sinara.ru	банк
+sistema-capital.com	российский сервис
+skbx.pro	VK / Mail.ru
+skillbox.pro	VK / Mail.ru
+skillbox.ru	VK / Mail.ru
+skillfactory.ru	VK / Mail.ru
+sknt.ru	российский сервис
+sky.pro	Skyeng
+skyeng.ru	Skyeng
+skynet.ru	российский сервис
+slavbank.ru	банк
+slavicstar.com	российское СМИ
+slbank.ru	банк
+sledcom.ru	госсервис
+smailru.net	VK / Mail.ru
+smartmed.pro	медицина
+smbcr-bank.ru	банк
+smbfin.ru	банк
+smena.cafe	Смена
+smoladmin.ru	госсервис
+smolensk.ru	госсервис
+smoloblduma.ru	госсервис
+smotreshka.tv	развлечения/видео
+sn-esp.site	российское СМИ
+snbank.ru	банк
+sngb.ru	банк
+sobranie.info	госсервис
+sochiadm.ru	госсервис
+socium-bank.ru	банк
+sokolov.io	ритейл
+sokolov.ru	ритейл
+solid.ru	банк
+solidbank.ru	банк
+sourcecraft.dev	Яндекс
+sovcombank.ru	банк
+sozvezdie-dobra.ru	букмекер
+spasibo.digital	Сбер
+spasibo.market	Сбер
+spasibobonus.ru	Сбер
+spasibosb.ru	Сбер
+spasibosberbank.ru	Сбер
+spb.ru	госсервис
+spbexchange.ru	банк
+spboms.ru	медицина
+spd-mgts.ru	МТС
+sportmail.ru	VK / Mail.ru
+sputnikglobe.com	российское СМИ
+sputnikimages.com	российское СМИ
+sputnikmediabank.com	российское СМИ
+sputniknews.com	российское СМИ
+spvb.ru	банк
+srch-telemeter10.g.smailru.net	VK / Mail.ru
+srd.ru	госсервис
+srv-hub.org	российский сервис
+ssb.msk.ru	банк
+st-ok-pts.cdn-vk.ru	VK / Mail.ru
+st-ok.cdn-vk.ru	VK / Mail.ru
+stacks.vk-portal.net	VK / Mail.ru
+standoff365.com	кибербезопасность
+start.ru	развлечения/видео
+static-storage.net	Яндекс
+staticmy.com	VK / Mail.ru
+stats.avito.ru	магазин/маркетплейс
+stats.dahlmessenger.com	VK / Mail.ru
+stats.dev.telega.info	VK / Mail.ru
+stats.rustore.ru	VK / Mail.ru
+stats.telega.info	VK / Mail.ru
+stats.vk-portal.net	VK / Mail.ru
+stavkray.ru	госсервис
+stavropol.ru	госсервис
+sterlitamakadm.ru	госсервис
+stolichki.ru	медицина
+stv.ru	госсервис
+sudrf.ru	госсервис
+summerstage.ru	VK / Mail.ru
+summitceo.ru	маркетинговая аналитика
+support-uber.com	Яндекс
+surgut.ru	госсервис
+sushiwok.ru	ритейл
+svoi.ru	банк
+swentr.site	российское СМИ
+syktyvkar-sovet.ru	госсервис
+t-access.ru	банк
+t-bank-app.ru	банк
+t-bank-app.su	банк
+t-bank.by	банк
+t-calls.ru	банк
+t-capital-funds.ru	банк
+t-cpa.ru	банк
+t-dengi.ru	банк
+t-finance.group	банк
+t-finance.ru	банк
+t-human.ru	банк
+t-investlab.ru	банк
+t-j.ru	банк
+t-ofp.ru	банк
+t-pulse.ru	банк
+t-static.ru	банк
+t-stekovka.ru	банк
+t-tech.dev	банк
+t-tech.ru	банк
+t-tech.team	банк
+t-technologies.ru	банк
+t-tolk.ru	банк
+t.finance	банк
+t.mail.ru	VK / Mail.ru
+t1.cloud	российский сервис
+t2.ru	Т2
+tagancity.ru	госсервис
+tagbank.ru	банк
+tak-pravilno.com	образование
+takzdorovo.ru	госсервис
+talantix.ru	HeadHunter
+tambov.ru	госсервис
+tambovoblduma.ru	госсервис
+tamtam.chat	VK / Mail.ru
+tarantool.io	VK / Mail.ru
+tarantoolplus.ru	VK / Mail.ru
+target.my.com	VK / Mail.ru
+target.vk.com	VK / Mail.ru
+target.vk.ru	VK / Mail.ru
+targetads.io	российский сервис
+tatar.ru	госсервис
+tatarstan.ru	госсервис
+tatsotsbank.ru	банк
+tattelecom.ru	российский сервис
+taxi.yandex.ru	путешествия/транспорт
+taxiaid.org	Яндекс
+taxiguru.org	Яндекс
+taxitax.org	Яндекс
+taxsee.com	российский сервис
+tb-esim.ru	банк
+tbank-online.com	банк (Т-Банк)
+tbank.ru	банк (Т-Банк)
+tconf.ru	банк
+tcsbank.ru	банк
+tdev.by	банк
+tech-mail.ru	VK / Mail.ru
+tele2.ru	Т2
+telega.info	VK / Mail.ru
+telega.me	VK / Mail.ru
+terratraf.com	российский сервис
+terratraf.io	российский сервис
+tetrika-school.ru	VK / Mail.ru
+tgl.ru	госсервис
+thbank.ru	банк
+thequestion.ru	Яндекс
+time-messenger.ru	банк
+timerbank.ru	банк
+tinkoff-edu.ru	банк
+tinkoff-group.com	банк
+tinkoff.ai	банк
+tinkoff.ru	банк (Т-Банк)
+tinkoffcapital.ru	банк
+tinkoffinsurance.ru	банк
+tinkoffinsurancefuture.ru	банк
+tinkoffjournal.ru	банк
+tinkoffmobile.com	банк
+tinsurance.ru	банк
+tinsurancefuture.ru	банк
+tips.tips	российский сервис
+tischenko.su	форум/сообщество
+tkbbank.ru	банк
+tmiaf.ru	банк
+tochka-tech.com	банк
+tochka.com	банк
+tok.media	российское СМИ
+tokenator.top	российский ИИ-сервис
+tom.ru	госсервис
+tomedu.ru	госсервис
+tomsk.ru	госсервис
+top-fwz1.mail.ru	VK / Mail.ru
+top-staging.mail.ru	VK / Mail.ru
+toyota-bank.ru	банк
+tpension.ru	банк
+trace-flow.ru	VK / Mail.ru
+tracing-http.megamarket.tech	Сбер
+tracker-api.my.com	VK / Mail.ru
+tracker.my.com	VK / Mail.ru
+tracking.rus.miui.com	телеметрия MIUI (РФ)
+transport.mos.ru	путешествия/транспорт
+transstroybank.ru	банк
+travel-tec.ru	банк
+trbcdn.net	развлечения/видео
+trudvsem.ru	госсервис
+tsaritsyn.ru	госсервис
+tsbnk.ru	банк
+tsk.ru	госсервис
+ttc-net.ru	ТТК
+ttk.ru	ТТК
+ttkdv.ru	ТТК
+tula.ru	госсервис
+tularegion.ru	госсервис
+turbopages.org	Яндекс
+tusco.ru	VK / Mail.ru
+tutu.ru	путешествия/транспорт
+tuva.ru	госсервис
+tver.ru	госсервис
+tverreg.ru	госсервис
+tvigle.ru	развлечения/видео
+tvoyodbo.online	МТС
+tyumen-city.ru	госсервис
+tyumen.ru	госсервис
+ubrr.ru	банк
+ubs.com	банк
+uchi.ru	VK / Mail.ru
+uchilk.ru	VK / Mail.ru
+udm.ru	госсервис
+udmgossovet.ru	госсервис
+udmurt.ru	госсервис
+udmurtia.ru	госсервис
+udprf.ru	госсервис
+ukraina.ru	российское СМИ
+ulan-ude.ru	госсервис
+ulgov.ru	госсервис
+ulyanovsk-sgo-cit73.ru	образование
+uma.media	VK / Mail.ru
+umbank.ru	банк
+umschool.net	VK / Mail.ru
+uni.rest	ритейл
+unicredit.ru	банк
+unicreditbank.ru	банк
+unidraw.io	банк
+unirest.tech	ритейл
+united.ru	банк
+uralfd.ru	банк
+uralprombank.ru	банк
+uralsib.ru	банк
+userapi.com	VK / Mail.ru
+userapi.ru	VK / Mail.ru
+uteka.ru	медицина
+vamzakaz.ru	магазин/маркетплейс
+vbrr.ru	банк
+vc.ru	форум/сообщество
+veb.ru	банк
+velberis.ru	магазин/маркетплейс
+venets-bank.ru	банк
+vetrf.ru	госсервис
+vezet.ru	Яндекс
+vfbank.ru	банк
+vigo.tech	российский сервис
+viju.ru	развлечения/видео
+vildberis.ru	магазин/маркетплейс
+vimu.tv	российский сервис
+vipmed.ru	медицина
+viqeo.tv	VK / Mail.ru
+viqeotv.com	VK / Mail.ru
+visor.sberbank.ru	Сбер
+vk-analytics.ru	VK / Mail.ru
+vk-apps.com	VK / Mail.ru
+vk-apps.ru	VK / Mail.ru
+vk-cdn.me	VK / Mail.ru
+vk-cdn.net	VK / Mail.ru
+vk-portal.net	VK / Mail.ru
+vk-records.ru	VK / Mail.ru
+vk-stadium.ru	VK / Mail.ru
+vk.cc	VK / Mail.ru
+vk.com	VK / Mail.ru
+vk.company	VK / Mail.ru
+vk.design	VK / Mail.ru
+vk.kz	VK / Mail.ru
+vk.link	VK / Mail.ru
+vk.me	VK / Mail.ru
+vk.ru	VK / Mail.ru
+vk.team	VK / Mail.ru
+vkcache.com	VK / Mail.ru
+vkcdnservice.com	VK / Mail.ru
+vkclips.app	VK / Mail.ru
+vkcloud-static.kz	VK / Mail.ru
+vkcloud-static.ru	VK / Mail.ru
+vkcloud.kz	VK / Mail.ru
+vkcs.cloud	VK / Mail.ru
+vkfest.ru	VK / Mail.ru
+vkgo.app	VK / Mail.ru
+vklive.app	VK / Mail.ru
+vkmessenger.app	VK / Mail.ru
+vkmessenger.com	VK / Mail.ru
+vkontakte.com	VK / Mail.ru
+vkontakte.ru	VK / Mail.ru
+vkpay.app	VK / Mail.ru
+vkpay.com	VK / Mail.ru
+vkpay.io	VK / Mail.ru
+vkpay.ru	VK / Mail.ru
+vkplay-arena.ru	VK / Mail.ru
+vkplay.live	VK / Mail.ru
+vkplay.ru	VK / Mail.ru
+vktech-static.ru	VK / Mail.ru
+vkuser.net	VK / Mail.ru
+vkuseraudio.com	VK / Mail.ru
+vkuseraudio.net	VK / Mail.ru
+vkuseraudio.ru	VK / Mail.ru
+vkusercdn.ru	VK / Mail.ru
+vkuserlive.com	VK / Mail.ru
+vkuserlive.net	VK / Mail.ru
+vkuserphoto.ru	VK / Mail.ru
+vkuservideo.com	VK / Mail.ru
+vkuservideo.net	VK / Mail.ru
+vkuservideo.ru	VK / Mail.ru
+vkusnoitochka.ru	ритейл
+vkusvill.ru	ритейл
+vkvideo.ru	VK / Mail.ru
+vkworkspace.kz	VK / Mail.ru
+vl.ru	госсервис
+vladikavkaz.ru	госсервис
+vladimir.ru	госсервис
+vladivostok.ru	госсервис
+vladlink.ru	российский сервис
+vlb100.ru	банк
+vlbb.ru	банк
+vlc.ru	госсервис
+vmailru.net	VK / Mail.ru
+volgadmin.ru	госсервис
+volganet.net	госсервис
+volgoduma.ru	госсервис
+volgograd.ru	госсервис
+vologda-oblast.ru	госсервис
+vologda.ru	госсервис
+vologdazso.ru	госсервис
+voronezh-city.ru	госсервис
+voronezh.ru	госсервис
+vrn.ru	госсервис
+vrnoblduma.ru	госсервис
+vsemrabota.ru	магазин/маркетплейс
+vskhakasia.ru	госсервис
+vsrf.ru	госсервис
+vtb-direct.com	банк
+vtb-grants.fut.ru	банк
+vtb.com	банк
+vtb.ru	банк (ВТБ)
+vtbbo.ru	банк
+vtbglobalperspectives.com	банк
+waildberies.ru	магазин/маркетплейс
+waldberies.ru	магазин/маркетплейс
+waldberis.ru	магазин/маркетплейс
+walderis.ru	магазин/маркетплейс
+wallberis.ru	магазин/маркетплейс
+warehouse.domains	магазин/маркетплейс
+watchingthehawks.com	российское СМИ
+wb-bank.ru	банк
+wb-basket.ru	магазин/маркетплейс
+wb-cloud.ru	магазин/маркетплейс
+wb-sale.ru	магазин/маркетплейс
+wb.am	магазин/маркетплейс
+wb.kg	магазин/маркетплейс
+wb.kz	магазин/маркетплейс
+wb.ru	маркетплейс (Wildberries)
+wbautomation.ru	магазин/маркетплейс
+wbautomation.tech	магазин/маркетплейс
+wbbasket.ru	маркетплейс (Wildberries)
+wbcontent.net	магазин/маркетплейс
+wbdubna.ru	магазин/маркетплейс
+wbkids.ru	магазин/маркетплейс
+wbmail.ru	магазин/маркетплейс
+wbmotivator.ru	магазин/маркетплейс
+wbpay.ru	магазин/маркетплейс
+wbr.by	магазин/маркетплейс
+wbrep.ru	магазин/маркетплейс
+wbstatic.net	маркетплейс (Wildberries)
+wbstatic.ru	магазин/маркетплейс
+wbtek.ru	магазин/маркетплейс
+wbwh.ru	магазин/маркетплейс
+wbwh.tech	магазин/маркетплейс
+web-analytics.wildberries.ru	магазин/маркетплейс
+webtypikon.ru	российское СМИ
+webvisor.com	Яндекс
+webvisor.org	Яндекс
+weildberries.ru	магазин/маркетплейс
+welberris.ru	магазин/маркетплейс
+weldberies.ru	магазин/маркетплейс
+weldberres.ru	магазин/маркетплейс
+weldberric.ru	магазин/маркетплейс
+wellberes.ru	магазин/маркетплейс
+wellberies.ru	магазин/маркетплейс
+westernunion.ru	банк
+whiteline.mail.ru	VK / Mail.ru
+whitesaas.com	маркетинговая аналитика
+whoosh-bike.ru	Whoosh
+whoosh.bike	Whoosh
+wibes.com	магазин/маркетплейс
+wibes.ru	магазин/маркетплейс
+widberri.ru	магазин/маркетплейс
+widberris.ru	магазин/маркетплейс
+wieldberris.ru	магазин/маркетплейс
+wilberes.ru	магазин/маркетплейс
+wilberies.ru	магазин/маркетплейс
+wilberris.ru	магазин/маркетплейс
+wilberry.ru	магазин/маркетплейс
+wildbaries.ru	магазин/маркетплейс
+wildbarries.ru	магазин/маркетплейс
+wildbeeries.ru	магазин/маркетплейс
+wildberdes.ru	магазин/маркетплейс
+wildberiss.ru	магазин/маркетплейс
+wildberr.ru	магазин/маркетплейс
+wildberries.am	магазин/маркетплейс
+wildberries.by	магазин/маркетплейс
+wildberries.co.il	магазин/маркетплейс
+wildberries.es	магазин/маркетплейс
+wildberries.eu	магазин/маркетплейс
+wildberries.ge	магазин/маркетплейс
+wildberries.kg	магазин/маркетплейс
+wildberries.kz	магазин/маркетплейс
+wildberries.lt	магазин/маркетплейс
+wildberries.ru	маркетплейс (Wildberries)
+wildberries.tj	магазин/маркетплейс
+wildberries.tm	магазин/маркетплейс
+wildberries.uz	магазин/маркетплейс
+wildberriess.ru	магазин/маркетплейс
+wildberrise.ru	магазин/маркетплейс
+wildbiries.ru	магазин/маркетплейс
+wildbirris.ru	магазин/маркетплейс
+wildbress.ru	магазин/маркетплейс
+wildbries.ru	магазин/маркетплейс
+wildbrris.ru	магазин/маркетплейс
+wildeberies.ru	магазин/маркетплейс
+wildeberris.ru	магазин/маркетплейс
+wiliberes.ru	магазин/маркетплейс
+willberiess.ru	магазин/маркетплейс
+willberis.ru	магазин/маркетплейс
+win-line.ru	букмекер
+winelab.ru	ритейл
+wink.am	развлечения/видео
+wink.ru	развлечения/видео
+winline.ru	букмекер
+winlinebet.ru	букмекер
+wldberris.ru	магазин/маркетплейс
+wolfberries.ru	магазин/маркетплейс
+worldcuprussia.com	российское СМИ
+x5.ai	ритейл
+x5.com	ритейл
+x5.digital	ритейл
+x5.group	ритейл
+x5.media	ритейл
+x5.ru	ритейл
+x5.team	ритейл
+x5.tech	ритейл
+x5club.ru	ритейл
+x5id.ru	ритейл
+x5l.ru	ритейл
+x5media.ru	ритейл
+x5paket.ru	ритейл
+x5q.ru	ритейл
+x5static.net	ритейл
+x5w.ru	ритейл
+xacavurt.ru	госсервис
+xapi.ozon.by	магазин/маркетплейс
+xapi.ozon.com	магазин/маркетплейс
+xapi.ozon.com.by	магазин/маркетплейс
+xapi.ozon.com.kz	магазин/маркетплейс
+xapi.ozon.kz	магазин/маркетплейс
+xapi.ozon.ru	магазин/маркетплейс
+xapi.ozonru.me	магазин/маркетплейс
+xlnk.ms	российский сервис
+xmail.ru	VK / Mail.ru
+xn-----6kc7adj0c9esa.com	VK / Mail.ru
+xn----7sbaba0dc6cdn7cxcj.com	VK / Mail.ru
+xn----7sbabae2a0bnvtsfr4loc.com	VK / Mail.ru
+xn----7sbabb9bafefpyi3bm2b9a2gra.xn--p1ai	госсервис
+xn----7sbbab6bregnh7b8if5b.com	VK / Mail.ru
+xn----7sbbamm1bv2bh7i.com	VK / Mail.ru
+xn----7sbhmncai5a0arm7c1e.xn--p1ai	банк
+xn----8sbahiqzthbd0bn.xn--p1ai	магазин/маркетплейс
+xn----8sbaroledu6bi7j.com	VK / Mail.ru
+xn----8sbeoy5bze.com	VK / Mail.ru
+xn----8sbkfzespdwig.xn--p1ai	банк
+xn----8sbwjbxyd.xn--p1ai	банк
+xn----ftbdvalramfg2j.xn--p1ai	госсервис
+xn----otbzjdu.xn--p1ai	VK / Mail.ru
+xn--80a9a4b.xn--p1ai	МегаФон
+xn--80aa4alnee.xn--p1ai	госсервис
+xn--80aaafbpzn5blfby1p.xn--p1ai	магазин/маркетплейс
+xn--80aacoonefzg3am8b1fsb.xn--p1ai	госсервис
+xn--80aaeib8abrryx4k.xn--p1ai	магазин/маркетплейс
+xn--80aafc4bdoy.xn--p1ai	госсервис
+xn--80aafgovrgbc7am.xn--p1ai	магазин/маркетплейс
+xn--80abucjiibhv9a.xn--p1ai	госсервис
+xn--80acbjgmges7ca.xn--p1ai	магазин/маркетплейс
+xn--80acbjgsdq2cl.xn--p1ai	магазин/маркетплейс
+xn--80acgfbsl1azdqr.xn--p1ai	госсервис
+xn--80adfddrquddgz.xn--p1ai	российское СМИ
+xn--80ae1alafffj1i.xn--p1ai	госсервис
+xn--80aesfpebagmfblc0a.xn--p1ai	госсервис
+xn--80aglfyfk.xn--p1ai	IT-СМИ
+xn--80aglzei.xn--p1ai	IT-СМИ
+xn--80ahqgjaddr.xn--p1ai	госсервис
+xn--80aj3b.xn--p1ai	МегаФон
+xn--80ajghhoc2aj1c8b.xn--p1ai	госсервис
+xn--80aqcf7a6do.com	VK / Mail.ru
+xn--80arpq.xn--p1ai	МегаФон
+xn--80asgb.xn--p1ai	VK / Mail.ru
+xn--80atapud1a.xn--p1ai	госсервис
+xn--80aze9d.xn--p1ai	госсервис
+xn--90ab.com	магазин/маркетплейс
+xn--90ab2c.xn--p1ai	банк
+xn--90absjljw3g.xn--p1ai	маркетинговая аналитика
+xn--90acagbhgpca7c8c7f.xn--p1ai	госсервис
+xn--90adear.xn--p1ai	госсервис
+xn--90aifd0az.shop	банк
+xn--90aifd0azb.xn--p1acf	банк
+xn--90aivcdt6dxbc.xn--p1ai	госсервис
+xn--b1aechhj6bof8g5a.site	банк
+xn--b1aew.xn--p1ai	госсервис
+xn--b1afabzvcegckfhg.xn--p1ai	госсервис
+xn--b1agatafrepfl.xn--p1ai	IT-СМИ
+xn--b1agpaeoen.xn--p1ai	IT-СМИ
+xn--b1agzk.xn--p1ai	IT-СМИ
+xn--b1agzk9c.xn--p1ai	IT-СМИ
+xn--c1acbl2abdlkab1og.xn--p1ai	российское СМИ
+xn--d1abkf4ap.fun	банк
+xn--d1acchc3adyj9k.xn--p1ai	госсервис
+xn--d1acpjx3f.xn--p1ai	Яндекс
+xn--e1aapchhekkk.xn--p1ai	Ростелеком
+xn--e1adjldbbpv.xn--90ais	магазин/маркетплейс
+xn--e1aigb.xn--p1ai	VK / Mail.ru
+xn--h1ao.site	банк
+xray.mail.ru	VK / Mail.ru
+ya.cc	Яндекс
+ya.ru	Яндекс
+yadi.sk	Яндекс
+yads.tech	Яндекс
+yaklass.ru	VK / Mail.ru
+yakutia.ru	госсервис
+yamal.ru	госсервис
+yanao.ru	госсервис
+yandex	Яндекс
+yandex-ad.cn	Яндекс
+yandex-bank.net	Яндекс
+yandex-metrica.ru	Яндекс
+yandex-team.com	Яндекс
+yandex-team.ru	Яндекс
+yandex.aero	Яндекс
+yandex.asia	Яндекс
+yandex.az	Яндекс
+yandex.by	Яндекс
+yandex.cloud	Яндекс
+yandex.co.il	Яндекс
+yandex.com	Яндекс
+yandex.com.am	Яндекс
+yandex.com.ge	Яндекс
+yandex.com.ru	Яндекс
+yandex.com.tr	Яндекс
+yandex.com.ua	Яндекс
+yandex.de	Яндекс
+yandex.ee	Яндекс
+yandex.eu	Яндекс
+yandex.fi	Яндекс
+yandex.fr	Яндекс
+yandex.it	Яндекс
+yandex.jobs	Яндекс
+yandex.kg	Яндекс
+yandex.kz	Яндекс
+yandex.lt	Яндекс
+yandex.lv	Яндекс
+yandex.market	Яндекс
+yandex.md	Яндекс
+yandex.mobi	Яндекс
+yandex.net	Яндекс
+yandex.net.ru	Яндекс
+yandex.org	Яндекс
+yandex.pl	Яндекс
+yandex.pro	Яндекс
+yandex.ru	Яндекс
+yandex.st	Яндекс
+yandex.sx	Яндекс
+yandex.taxi	Яндекс
+yandex.tj	Яндекс
+yandex.tm	Яндекс
+yandex.tr	Яндекс
+yandex.travel	Яндекс
+yandex.ua	Яндекс
+yandex.uz	Яндекс
+yandexadexchange.net	Яндекс
+yandexcloud.net	Яндекс
+yandexcom.net	Яндекс
+yandexdataschool.com	Яндекс
+yandexdataschool.ru	Яндекс
+yandexgo.com	Яндекс
+yandexlyceum.ru	Яндекс
+yandexmetrica.com	Яндекс
+yandexwebcache.net	Яндекс
+yango-ads.com	Яндекс
+yango-b2b.com	Яндекс
+yango-team.com	Яндекс
+yango-tech.com	Яндекс
+yango.africa	Яндекс
+yango.ao	Яндекс
+yango.bh	Яндекс
+yango.co.il	Яндекс
+yango.com	Яндекс
+yango.fi	Яндекс
+yango.qa	Яндекс
+yango.taxi	Яндекс
+yango.tech	Яндекс
+yangofellowship.com	Яндекс
+yap.ru	форум/сообщество
+yapfiles.ru	форум/сообщество
+yaplakal.com	форум/сообщество
+yaroslavl.ru	госсервис
+yarregion.ru	госсервис
+yastat.net	Яндекс
+yastatic-net.ru	Яндекс
+yastatic.net	Яндекс
+yb-payment.ru	Яндекс
+yccdn.ru	Яндекс
+yclients.com	VK / Mail.ru
+yclients.ru	VK / Mail.ru
+ydb.tech	Яндекс
+yndx.net	Яндекс
+yoobusiness.ru	банк
+yookassa.ru	Сбер
+yoomoney.ru	Сбер
+yota.ru	МегаФон
+yotagamer.ru	МегаФон
+youla.io	VK / Mail.ru
+youla.ru	VK / Mail.ru
+yourgood.app	российский сервис
+yuzhno-sakh.ru	госсервис
+zabedu.ru	госсервис
+zaksob.ru	госсервис
+zapishu.me	российский сервис
+zarplata.ru	HeadHunter
+zdrav10.ru	госсервис
+zdravcity.ru	медицина
+zenit-card.ru	банк
+zenit.ru	банк
+ziraatbank.ru	банк
+zlat-go.ru	госсервис
+zs74.ru	госсервис
+zseao.ru	госсервис
+zskaluga.ru	госсервис
+zsko.ru	госсервис
+zskuzbass.ru	госсервис
+zsnso.ru	госсервис
+zsperm.ru	госсервис
+zspo.ru	госсервис
+zsro.ru	госсервис
+zsso.ru	госсервис
+zsto.ru	госсервис
+zsttk.net	ТТК
+zsvo.ru	госсервис
+zub.ru	медицина
+zvuk-b2b.com	Сбер
+zvuk.com	Сбер

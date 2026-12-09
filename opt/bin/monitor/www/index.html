@@ -231,6 +231,7 @@ h1 { color: #58a6ff; font-size: 18px; margin-bottom: 4px; }
     <h3>Список доменов</h3>
     <div id="hostList" class="host-list"><div class="status">Загрузка...</div></div>
     <div id="hostRiskWarn" class="host-risk-warn" style="display:none;"></div>
+    <div id="hostSpyWarn" class="host-risk-warn" style="display:none;"></div>
     <div class="card-row" style="flex-wrap:wrap;gap:8px;">
       <input type="text" id="hostInput" placeholder="domain.ru или *.domain.ru" style="flex:1;min-width:200px;padding:6px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-family:monospace;font-size:12px;" onkeydown="if(event.key==='Enter')hostAdd()">
       <button class="btn btn-sm primary" onclick="hostAdd()">+ Добавить</button>
@@ -770,6 +771,7 @@ function loadHosts(quiet) {
     if (!quiet) hideProgress();
     if (!d.ok) { el.innerHTML = '<div class="status status-err">' + esc(d.error||'error') + '</div>'; return; }
     showHostRisks(d.hosts || []);
+    showRuSpyRisks(d.ru_spy || []);
     if (!d.hosts || !d.hosts.length) { el.innerHTML = '<div class="status" style="color:#8b949e;">Список пуст</div>'; return; }
     el.innerHTML = '';
     allHosts = d.hosts;
@@ -836,6 +838,41 @@ function showHostRisks(hosts) {
     + 'Если туннель упадёт или выключен, проверка не пройдёт: устройство решит, что Wi-Fi без интернета, '
     + 'Android переключит приложения на мобильную сеть, и пропадёт доступ к локальным устройствам (NAS, принтер). '
     + 'Если домен не заблокирован, лучше убрать его из списка.';
+  box.appendChild(tail);
+  box.style.display = '';
+}
+
+// Российские сервисы в списке обхода (список и проверка — на роутере: etc/conf/ru-spy-hosts.list,
+// main/ru-spy-hits). Через VPN они видят адрес VPN-сервера и могут его передать — сервер «засвечивается».
+function showRuSpyRisks(hits) {
+  var box = document.getElementById('hostSpyWarn');
+  if (!box) return;
+  box.textContent = '';
+  if (!hits.length) { box.style.display = 'none'; return; }
+  var byEntry = {}, order = [];
+  hits.forEach(function(x){
+    if (!byEntry[x.entry]) { byEntry[x.entry] = []; order.push(x.entry); }
+    byEntry[x.entry].push(x.service + (x.label ? ' (' + x.label + ')' : ''));
+  });
+  var head = document.createElement('div');
+  head.style.fontWeight = '600';
+  head.textContent = '⚠ В списке обхода есть российские сервисы:';
+  box.appendChild(head);
+  order.forEach(function(entry){
+    var row = document.createElement('div');
+    var code = document.createElement('code');
+    code.textContent = entry;
+    row.appendChild(code);
+    var list = byEntry[entry];
+    var shown = list.slice(0, 5).join(', ') + (list.length > 5 ? ' и ещё ' + (list.length - 5) : '');
+    row.appendChild(document.createTextNode(' — ' + shown));
+    box.appendChild(row);
+  });
+  var tail = document.createElement('div');
+  tail.style.marginTop = '4px';
+  tail.textContent = 'Запросы к ним идут через VPN, и сервис видит адрес VPN-сервера. Крупные российские сервисы '
+    + '(банки, маркетплейсы, Госуслуги, Яндекс, VK) обязаны выявлять VPN и могут передать адрес дальше — сервер '
+    + '«засвечивается» и попадает под блокировку. Российским сервисам VPN не нужен: уберите эти записи из списка.';
   box.appendChild(tail);
   box.style.display = '';
 }
