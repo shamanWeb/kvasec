@@ -95,6 +95,14 @@ case "${1}" in
 			[ -n "$_dom" ] && cmd_add_one_host "$_dom" "no" "$_wild" && _added=true
 		done
 		if $_added; then
+			# Российский сервис через VPN увидит адрес VPN-сервера и может его передать — предупредить.
+			_spy=$(echo "$_domains" | tr ' ' '\n' | /opt/apps/kvas/bin/main/ru-spy-hits 2>/dev/null \
+				| awk -F'|' '{ print "  " $1 " — " $2 " (" $3 ")" }')
+			if [ -n "$_spy" ]; then
+				printf '%b\n' "${RED}Внимание: это российский сервис — через VPN он увидит адрес сервера VPN:${NOCL}"
+				echo "$_spy"
+				echo "  Он может сохранить адрес и передать его дальше — сервер попадёт под блокировку. Если не нужен — kvas del."
+			fi
 			# Домен(ы) начинают работать сразу: заливаем текущие IP в ipset (быстро).
 			for _dom in $_domains; do
 				[ -n "$_dom" ] && ipset__fill_by_domain "$_dom" &>/dev/null

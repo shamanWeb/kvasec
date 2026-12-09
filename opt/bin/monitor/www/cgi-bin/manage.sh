@@ -555,6 +555,14 @@ main() {
 				first=0
 				printf '%s' "$(json_str "$line")"
 			done < "$KVAS_LIST"
+			# российские сервисы, покрытые списком (через VPN увидят адрес VPN-сервера и могут его передать)
+			printf '],"ru_spy":['
+			first=1
+			/opt/apps/kvas/bin/main/ru-spy-hits < "$KVAS_LIST" 2>/dev/null | while IFS='|' read -r ent svc lab; do
+				[ "$first" -eq 0 ] && printf ','
+				first=0
+				printf '{"entry":%s,"service":%s,"label":%s}' "$(json_str "$ent")" "$(json_str "$svc")" "$(json_str "$lab")"
+			done
 			echo ']}'
 			;;
 		host_add)
