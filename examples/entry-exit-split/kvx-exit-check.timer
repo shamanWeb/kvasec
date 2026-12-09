@@ -1,0 +1,12 @@
+# Сервер ВХОДА: /etc/systemd/system/kvx-exit-check.timer
+# systemctl daemon-reload && systemctl enable --now kvx-exit-check.timer
+[Unit]
+Description=Verify VPN exit policy every minute
+
+[Timer]
+OnBootSec=30
+OnUnitActiveSec=60
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Сервер ВХОДА: /usr/local/sbin/kvx-exit-check (chmod 755), запускается kvx-exit-check.timer раз в минуту.
+# Правило fwmark 0x200 → table 200, unreachable в таблице 200 и страховка на месте? Нет — восстановить.
+ok=1
+ip rule show | grep -q 'fwmark 0x200/0x200 lookup 200' || ok=0
+ip route show table 200 | grep -q '^unreachable default' || ok=0
+iptables -t mangle -C PREROUTING -j KVX_EXIT 2>/dev/null || ok=0
+iptables -t mangle -C POSTROUTING -j KVX_GUARD 2>/dev/null || ok=0
+[ "$ok" = 1 ] && exit 0
+logger -t kvx-exit-check "политика выхода нарушена — восстанавливаю"
+exec /usr/local/sbin/kvx-exit-policy

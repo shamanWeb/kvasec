@@ -1,0 +1,8 @@
+# Сервер ВХОДА: /etc/systemd/system/kvx-exit-check.service
+[Unit]
+Description=Verify VPN exit policy (rule/route/guard), repair if missing
+
+[Service]
+Type=oneshot
+# Environment=WAN_IF=eth0
+ExecStart=/usr/local/sbin/kvx-exit-check

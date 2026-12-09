@@ -28,3 +28,12 @@ iptables -t mangle -A KVX_EXIT -m mark --mark 0x200/0x200 \
 	-j CONNMARK --save-mark --nfmask 0x200 --ctmask 0x200
 iptables -t mangle -C PREROUTING -j KVX_EXIT 2>/dev/null \
 	|| iptables -t mangle -I PREROUTING 1 -j KVX_EXIT
+
+# Страховка от утечки: если правило/маршрут таблицы 200 пропадут (systemd-networkd при рестарте удаляет
+# «чужие» ip rule и маршруты — например, после автообновления), помеченный трафик клиентов не уйдёт через
+# WAN, а будет отброшен: обрыв вместо выхода с адреса входа.
+iptables -t mangle -N KVX_GUARD 2>/dev/null || true
+iptables -t mangle -C KVX_GUARD -o "$WAN_IF" -m mark --mark 0x200/0x200 -j DROP 2>/dev/null \
+	|| iptables -t mangle -A KVX_GUARD -o "$WAN_IF" -m mark --mark 0x200/0x200 -j DROP
+iptables -t mangle -C POSTROUTING -j KVX_GUARD 2>/dev/null \
+	|| iptables -t mangle -I POSTROUTING 1 -j KVX_GUARD
