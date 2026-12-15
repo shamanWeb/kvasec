@@ -1035,7 +1035,24 @@ main() {
 			ent=$(sed -n 's/^INFACE_ENT=//p' "$KVAS_CONF_FILE" 2>/dev/null | tr -d ' \r')
 			applies=false
 			[ "$(tunnel_kind "$ent")" = awg ] && applies=true
-			printf '{"ok":true,"rotate":"%s","interval":%s,"port":"%s","applies":%s}\n' "$rstate" "$rint" "$rport" "$applies"
+			# смена порта при заморозке потока (main/awg-rotate freeze, раз в минуту)
+			rfreeze=off; [ -f /opt/etc/kvas-rotate-freeze ] && rfreeze=on
+			rflast=$(tr -dc '0-9' < /tmp/kvas-rotate-freeze.last 2>/dev/null)
+			printf '{"ok":true,"rotate":"%s","interval":%s,"port":"%s","applies":%s,"freeze":"%s","freeze_last":%s}\n' \
+				"$rstate" "$rint" "$rport" "$applies" "$rfreeze" "${rflast:-0}"
+			;;
+		rotate_freeze_on|rotate_freeze_off)
+			check_token "$token"
+			rfmode=on; [ "$action" = rotate_freeze_off ] && rfmode=off
+			if "$KVAS_BIN" rotate freeze "$rfmode" >/dev/null 2>&1; then
+				if [ "$rfmode" = on ]; then
+					echo '{"ok":true,"msg":"Смена порта при заморозке включена"}'
+				else
+					echo '{"ok":true,"msg":"Смена порта при заморозке выключена"}'
+				fi
+			else
+				json_error "не удалось переключить смену порта при заморозке"
+			fi
 			;;
 		rotate_on)
 			check_token "$token"

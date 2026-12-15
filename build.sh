@@ -344,6 +344,10 @@ cat > "${CTRL}/postrm" <<'POSTRM'
         while iptables -w -D FORWARD -i br0 -p $_p --dport 853 -j REJECT 2>/dev/null; do :; done
     done
     [ -f /opt/etc/crontab ] && sed -i '/dpi_history.sh/d; /dns_log_trim.sh/d' /opt/etc/crontab
+    # дропины ротации зовут исполнитель из пакета — без пакета это ошибка cron раз в минуту;
+    # флаги — вместе с ними, иначе после переустановки статус «включено», а ничего не запускается
+    rm -f /opt/etc/cron.5mins/kvas-awg-rotate /opt/etc/cron.1min/kvas-awg-freeze \
+        /opt/etc/kvas-rotate-enabled /opt/etc/kvas-rotate-freeze
     # Журнал DNS без обрезки рос бы в RAM — снимаем drop-in (рестарт dnsmasq
     # с тем же конфигом без log-*, DNS-перехват не трогаем).
     if [ -f /opt/etc/dnsmasq.d/kvas-dns-log.dnsmasq ]; then

@@ -192,6 +192,13 @@ h1 { color: #58a6ff; font-size: 18px; margin-bottom: 4px; }
       <div class="card-row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;">
         <label>Текущий порт:</label><span class="value" id="rotatePort">-</span>
       </div>
+      <div class="card-row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <label>При заморозке:</label>
+        <span class="value" id="rotateFreezeStatus" style="color:#8b949e;">-</span>
+        <button class="btn btn-sm success" onclick="rotateFreeze('on', this)">Включить</button>
+        <button class="btn btn-sm danger" onclick="rotateFreeze('off', this)">Выключить</button>
+      </div>
+      <p style="font-size:12px;color:#8b949e;margin-top:4px;">Каждую минуту проверяет туннель: если рукопожатия нет дольше 3 минут (поток заморожен), сразу меняет порт, не дожидаясь расписания. Работает и при выключенной ротации по расписанию.</p>
       <div id="rotateMsg" class="msg"></div>
     </div>
     <!-- System Actions -->
@@ -589,6 +596,26 @@ function loadRotateStatus() {
     if (on && d.interval) document.getElementById('rotateInterval').value = d.interval;
     var p = document.getElementById('rotatePort');
     if (p) p.textContent = (d && d.port) ? d.port : '-';
+    var f = document.getElementById('rotateFreezeStatus');
+    if (f) {
+      var fon = d && d.freeze === 'on';
+      var txt = fon ? 'включена' : 'выключена';
+      if (fon && d.freeze_last) {
+        var t = new Date(d.freeze_last * 1000);
+        txt += ' (последний раз сработала ' + t.toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) + ')';
+      }
+      if (fon && d.applies === false) txt += ' — не действует: туннель не AmneziaWG';
+      f.textContent = txt;
+      f.style.color = (fon && d.applies === false) ? '#d29922' : (fon ? '#3fb950' : '#8b949e');
+    }
+  });
+}
+
+function rotateFreeze(mode, btn) {
+  apiBtn('/cgi-bin/manage.sh?action=rotate_freeze_' + (mode === 'on' ? 'on' : 'off'), btn, function(d){
+    var el = document.getElementById('rotateMsg');
+    if (el) { el.className = d.ok ? 'msg ok' : 'msg err'; el.textContent = d.ok ? (d.msg || 'Готово') : (d.error || 'Ошибка'); }
+    loadRotateStatus();
   });
 }
 

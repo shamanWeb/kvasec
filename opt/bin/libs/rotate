@@ -11,17 +11,24 @@
 #
 #	kvas rotate on [минуты]  — включить (по умолчанию каждые 10 мин)
 #	kvas rotate off          — выключить
+#	kvas rotate freeze on|off — смена порта при заморозке (нет рукопожатия > 3 мин),
+#	                           проверка каждую минуту, независимо от расписания
 #	kvas rotate              — статус
 #
 #	Реализация: флаг /opt/etc/kvas-rotate-enabled (хранит интервал) + cron-dropin
-#	в cron.5mins, вызывающий исполнитель main/awg-rotate. Сама ротация на флеш не
-#	пишет (чистый `awg set`); состояние последней ротации — в RAM (/tmp).
+#	в cron.5mins, вызывающий исполнитель main/awg-rotate; для заморозки — флаг
+#	/opt/etc/kvas-rotate-freeze + dropin в cron.1min (awg-rotate freeze). Сама ротация
+#	на флеш не пишет (чистый `awg set`); состояние и журнал — в RAM (/tmp).
 #
 # ------------------------------------------------------------------------------
 
 ROTATE_FLAG=/opt/etc/kvas-rotate-enabled
 ROTATE_CRON=/opt/etc/cron.5mins/kvas-awg-rotate
 ROTATE_LAST=/tmp/kvas-rotate.last
+ROTATE_FREEZE_FLAG=/opt/etc/kvas-rotate-freeze
+ROTATE_FREEZE_CRON=/opt/etc/cron.1min/kvas-awg-freeze
+ROTATE_FREEZE_LAST=/tmp/kvas-rotate-freeze.last
+ROTATE_LOG=/tmp/kvas-rotate.log
 ROTATE_EXEC=/opt/apps/kvas/bin/main/awg-rotate
 ROTATE_AWG=/opt/sbin/awg
 
@@ -58,11 +65,44 @@ cmd_rotate_off() {
 	ready_status "${?}" "Не удалось выключить ротацию порта." "ОТКЛЮЧЕНО"
 }
 
+cmd_rotate_freeze() {
+	case "${1}" in
+		on)
+			ready "Смена порта AWG при заморозке"
+			{
+				mkdir -p /opt/etc/cron.1min
+				touch "${ROTATE_FREEZE_FLAG}"
+				printf '#!/bin/sh\n# KVASEC: смена порта AWG при заморозке потока. kvas rotate freeze on|off\n%s freeze\n' \
+					"${ROTATE_EXEC}" > "${ROTATE_FREEZE_CRON}"
+				chmod 755 "${ROTATE_FREEZE_CRON}"
+			} 1> /dev/null 2> "${ERROR_LOG_FILE}"
+			ready_status "${?}" "Не удалось включить смену порта при заморозке." "ВКЛЮЧЕНО"
+			;;
+		off)
+			ready "Смена порта AWG при заморозке"
+			{
+				rm -f "${ROTATE_FREEZE_FLAG}" "${ROTATE_FREEZE_CRON}" "${ROTATE_FREEZE_LAST}"
+			} 1> /dev/null 2> "${ERROR_LOG_FILE}"
+			ready_status "${?}" "Не удалось выключить смену порта при заморозке." "ОТКЛЮЧЕНО"
+			;;
+		*)
+			error "Используйте: kvas rotate freeze on|off"
+			return 1
+			;;
+	esac
+}
+
 cmd_rotate_status() {
 	ready "Ротация порта AWG"
 	if [ -f "${ROTATE_FLAG}" ]; then
 		interval=$(cat "${ROTATE_FLAG}" 2>/dev/null)
 		when_ok "ВКЛЮЧЕНА (каждые ${interval:-10} мин)"
+	else
+		when_bad "ОТКЛЮЧЕНА"
+	fi
+	ready "Смена порта при заморозке"
+	if [ -f "${ROTATE_FREEZE_FLAG}" ]; then
+		when_ok "ВКЛЮЧЕНА"
 	else
 		when_bad "ОТКЛЮЧЕНА"
 	fi
@@ -72,5 +112,9 @@ cmd_rotate_status() {
 		printf "  интерфейс: %s, текущий listen-port: %s\n" "${iface}" "${port:-?}"
 	else
 		printf "  AmneziaWG-интерфейс не найден (туннель не поднят?)\n"
+	fi
+	if [ -s "${ROTATE_LOG}" ]; then
+		printf "  последние смены порта:\n"
+		tail -n 5 "${ROTATE_LOG}" | sed 's/^/    /'
 	fi
 }

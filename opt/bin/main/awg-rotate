@@ -9,43 +9,99 @@
 #	fingerprint"). Смена listen-port => новый внешний порт через CGNAT => новый
 #	4-tuple для DPI, что сбрасывает привязанное к потоку состояние заморозки.
 #
-#	Вызывается из cron.5mins (с самогейтом на интервал) и из `kvas rotate on`
-#	(аргумент force — ротация немедленно). Состояние последней ротации — в RAM.
+#	awg-rotate          — по расписанию: из cron.5mins, с самогейтом на интервал;
+#	awg-rotate force    — немедленно (kvas rotate on);
+#	awg-rotate freeze   — из cron.1min: если рукопожатия нет дольше FREEZE_SEC, поток
+#	                      заморожен — сменить порт сразу, не дожидаясь расписания.
+#	                      Повтор — не чаще раза в FREEZE_RETRY_SEC (новому порту нужно
+#	                      время на рукопожатие). Работает независимо от ротации по
+#	                      расписанию: включается флагом ROTATE_FREEZE_FLAG.
+#	Состояние и журнал — в RAM (/tmp), на флеш ничего не пишется.
 #
 # ------------------------------------------------------------------------------
 
-ROTATE_FLAG=/opt/etc/kvas-rotate-enabled
-ROTATE_LAST=/tmp/kvas-rotate.last
-AWG_BIN=/opt/sbin/awg
+ROTATE_FLAG=${ROTATE_FLAG:-/opt/etc/kvas-rotate-enabled}
+ROTATE_FREEZE_FLAG=${ROTATE_FREEZE_FLAG:-/opt/etc/kvas-rotate-freeze}
+ROTATE_LAST=${ROTATE_LAST:-/tmp/kvas-rotate.last}
+ROTATE_FREEZE_LAST=${ROTATE_FREEZE_LAST:-/tmp/kvas-rotate-freeze.last}
+ROTATE_LOG=${ROTATE_LOG:-/tmp/kvas-rotate.log}
+KVAS_CONF=${KVAS_CONF:-/opt/etc/kvas.conf}
+AWG_BIN=${AWG_BIN:-/opt/sbin/awg}
+SYS_NET=${SYS_NET:-/sys/class/net}
+# норма: рукопожатие обновляется каждые ~2 мин (rekey) при keepalive; 180 с — уже заморозка
+FREEZE_SEC=${FREEZE_SEC:-180}
+FREEZE_RETRY_SEC=${FREEZE_RETRY_SEC:-90}
 
-# включено? (флаг хранит интервал в минутах)
-[ -f "${ROTATE_FLAG}" ] || exit 0
-interval=$(cat "${ROTATE_FLAG}" 2>/dev/null)
-case "${interval}" in ''|*[!0-9]*) interval=10 ;; esac
-
+mode="${1}"
 now=$(date +%s)
-if [ "${1}" != "force" ]; then
-	last=0
-	[ -f "${ROTATE_LAST}" ] && last=$(cat "${ROTATE_LAST}" 2>/dev/null)
-	case "${last}" in ''|*[!0-9]*) last=0 ;; esac
-	# интервал минус запас, чтобы срабатывать на нужном тике cron.5mins
-	[ "$(( now - last ))" -lt "$(( interval * 60 - 20 ))" ] && exit 0
-fi
+
+num_or() { case "${1}" in ''|*[!0-9]*) echo "${2}" ;; *) echo "${1}" ;; esac; }
+
+log_rotate() {
+	echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "${ROTATE_LOG}" 2>/dev/null
+	# журнал в RAM, держим последние 200 строк
+	if [ "$(wc -l < "${ROTATE_LOG}" 2>/dev/null)" -gt 200 ] 2>/dev/null; then
+		tail -n 100 "${ROTATE_LOG}" > "${ROTATE_LOG}.tmp" 2>/dev/null && mv -f "${ROTATE_LOG}.tmp" "${ROTATE_LOG}"
+	fi
+}
+
+case "${mode}" in
+	freeze)
+		[ -f "${ROTATE_FREEZE_FLAG}" ] || exit 0
+		;;
+	force) [ -f "${ROTATE_FLAG}" ] || exit 0 ;;
+	*)
+		# по расписанию: включено? (флаг хранит интервал в минутах)
+		[ -f "${ROTATE_FLAG}" ] || exit 0
+		interval=$(num_or "$(cat "${ROTATE_FLAG}" 2>/dev/null)" 10)
+		last=$(num_or "$(cat "${ROTATE_LAST}" 2>/dev/null)" 0)
+		# интервал минус запас, чтобы срабатывать на нужном тике cron.5mins
+		[ "$(( now - last ))" -lt "$(( interval * 60 - 20 ))" ] && exit 0
+		;;
+esac
 
 # туннель, через который сейчас идёт kvas; ротируем, только если это AmneziaWG
 # (OpenVPN из Entware так не переключают — на нём ротация молча пропускается)
-iface=$(sed -n 's/^INFACE_ENT=//p' /opt/etc/kvas.conf 2>/dev/null | tr -d ' \r')
+iface=$(sed -n 's/^INFACE_ENT=//p' "${KVAS_CONF}" 2>/dev/null | tr -d ' \r')
 case "${iface}" in opkgtun*) : ;; *) exit 0 ;; esac
 "${AWG_BIN}" show "${iface}" >/dev/null 2>&1 || exit 0
 
-# случайный порт 20000..59999
-rnd=$(od -An -N2 -tu2 /dev/urandom 2>/dev/null | tr -d ' ')
-case "${rnd}" in ''|*[!0-9]*) rnd=$$ ;; esac
-port=$(( 20000 + rnd % 40000 ))
+if [ "${mode}" = "freeze" ]; then
+	# интерфейс опущен (awg-manager выключил туннель) — менять порт бессмысленно
+	flags=$(cat "${SYS_NET}/${iface}/flags" 2>/dev/null)
+	case "${flags}" in 0x[0-9a-fA-F]*) : ;; *) exit 0 ;; esac
+	[ "$(( flags & 1 ))" -eq 1 ] || exit 0	# IFF_UP
+	hs=$("${AWG_BIN}" show "${iface}" latest-handshakes 2>/dev/null | awk '{ print $2; exit }')
+	hs=$(num_or "${hs}" 0)
+	age=$(( now - hs ))
+	[ "${hs}" -gt 0 ] && [ "${age}" -lt "${FREEZE_SEC}" ] && exit 0
+	# пауза — от последней смены порта по ЛЮБОЙ причине: после смены по расписанию
+	# (cron.5mins и cron.1min срабатывают в одну минуту) новому порту тоже нужно время
+	lastf=$(num_or "$(cat "${ROTATE_FREEZE_LAST}" 2>/dev/null)" 0)
+	lastr=$(num_or "$(cat "${ROTATE_LAST}" 2>/dev/null)" 0)
+	[ "${lastr}" -gt "${lastf}" ] && lastf=${lastr}
+	[ "$(( now - lastf ))" -lt "${FREEZE_RETRY_SEC}" ] && exit 0
+fi
+
+# случайный порт 20000..59999 (busybox od не знает -A, поэтому awk)
+rnd=$(awk -v s="$$${now}" 'BEGIN { srand(s % 2147483647); print int(rand() * 40000) }' 2>/dev/null)
+port=$(( 20000 + $(num_or "${rnd}" "$(( $$ % 40000 ))") ))
+old=$("${AWG_BIN}" show "${iface}" listen-port 2>/dev/null)
 
 "${AWG_BIN}" set "${iface}" listen-port "${port}" 2>/dev/null || exit 1
 # подтолкнуть хэндшейк с нового порта, чтобы сервер быстро узнал endpoint
 ping -I "${iface}" -c 1 -W 2 1.1.1.1 >/dev/null 2>&1
 
+# смена порта по любой причине сдвигает и расписание
 echo "${now}" > "${ROTATE_LAST}" 2>/dev/null
+if [ "${mode}" = "freeze" ]; then
+	echo "${now}" > "${ROTATE_FREEZE_LAST}" 2>/dev/null
+	if [ "${hs}" -gt 0 ]; then
+		log_rotate "заморозка: рукопожатия нет ${age} с — порт ${old:-?} -> ${port}"
+	else
+		log_rotate "заморозка: рукопожатия не было — порт ${old:-?} -> ${port}"
+	fi
+else
+	log_rotate "${mode:-по расписанию}: порт ${old:-?} -> ${port}"
+fi
 exit 0
