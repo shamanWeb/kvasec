@@ -306,6 +306,7 @@ case "${1}" in
 		case "${2}" in
 			on)                 cmd_rotate_on "${3}" ;;
 			off)                cmd_rotate_off ;;
+			freeze)             cmd_rotate_freeze "${3}" ;;
 			*)                  cmd_rotate_status ;;
 		esac
 		;;
